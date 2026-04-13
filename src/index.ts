@@ -31,3 +31,4 @@ export * from './ui/frame';
 export * from './ui/ledger';
 export * from './ui/list-card';
 export * from './ui/text-logo-svg';
+export * from './ui/icon-logo-svg';
