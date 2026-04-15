@@ -1,0 +1,75 @@
+import { Link, useNavigate } from "react-router-dom";
+import { AuthBase } from "./auth-base";
+import { Button } from "@bear-behavior/ui";
+import { SupabaseClient } from "@supabase/supabase-js";
+import { FormWrapper } from "../Forms/form-wrapper";
+import { FormField } from "../Forms/form-fields";
+import { email, required } from "../Forms/form-validations";
+import { useState } from "react";
+import { authPageProps } from "./authPageInterface";
+
+interface formShape {
+    email: string;
+    password: string;
+}
+
+/**
+ * Renders the main sign-in form for user authentication.
+ * Allows users to enter their email and password to sign into the application.
+ * Handles authentication via Supabase and redirects on successful login.
+ *
+ * @example
+ * ```tsx
+ * <SignIn />
+ * ```
+ */
+export function SignIn({ supabase, forgotPassword = true, signUp = true }: authPageProps) {
+
+    const form: formShape = {
+        email: '',
+        password: ''
+    };
+
+    const navigate = useNavigate();
+    const [incorrect, setIncorrect] = useState<boolean>(false);
+
+    const errorMessage = "Incorrect email or password";
+
+    async function handleSignIn(form: formShape) {
+
+        if (!form.email || !form.password) {
+            setIncorrect(true);
+            return;
+        }
+
+        const { error } = await supabase.auth.signInWithPassword({
+            email: form.email,
+            password: form.password,
+        });
+
+        if (error) {
+            setIncorrect(true);
+            console.error("Sign in error:", error);
+        } else {
+            navigate("/");
+        }
+    }
+
+    return (
+        <FormWrapper onSubmit={handleSignIn} initial={form}>
+            <AuthBase title="Sign In" forgotPassword={forgotPassword} signUp={signUp} signIn={false} error={incorrect ? errorMessage : undefined}>
+                <FormField fieldName="email" label="Email" type="email" validation={required} />
+                <FormField fieldName="password" label="Password" type="password" validation={required} />
+                <div className="flex gap-4 w-full justify-center">
+                    <Button
+                        className="px-6"
+                        scheme='primary'
+                        type="submit"
+                    >
+                        Sign In
+                    </Button>
+                </div>
+            </AuthBase>
+        </FormWrapper>
+    )
+}

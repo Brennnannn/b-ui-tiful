@@ -19,14 +19,83 @@ export const validator = ({ value, conditions }: validationParams) => {
     return error;
 }
 
+const hasInputData = (value: inputValue) => {
+    return !!value && !(typeof value === "string" && value.trim() === "");
+}
+
 export const required = (value: inputValue) => {
-    if (!value || (typeof value === "string" && value.trim() === "")) return ["This field is required"];
+    if (!hasInputData(value)) return ["This field is required"];
     return undefined;
 }
 
-export const validEmail = (value: inputValue) => {
-    if (!value || typeof value !== "string") return undefined;
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(value)) return ["Please enter a valid email address"];
+export const minLength = (min: number): validator => {
+    return (value: inputValue) => {
+        if (!hasInputData(value)) return undefined;
+        const text = String(value);
+        if (text.length < min) return [`Must be at least ${min} characters`];
+        return undefined;
+    }
+}
+
+export const maxLength = (max: number): validator => {
+    return (value: inputValue) => {
+        if (!hasInputData(value)) return undefined;
+        const text = String(value);
+        if (text.length > max) return [`Must be ${max} characters or fewer`];
+        return undefined;
+    }
+}
+
+export const hasSpecialChar = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(text)) return ["Must contain at least one special character"];
     return undefined;
+}
+
+export const hasNumber = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    if (!/[0-9]/.test(text)) return ["Must contain at least one number"];
+    return undefined;
+}
+
+export const hasUpperCase = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    if (!/[A-Z]/.test(text)) return ["Must contain at least one uppercase letter"];
+    return undefined;
+}
+
+export const hasLowerCase = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    if (!/[a-z]/.test(text)) return ["Must contain at least one lowercase letter"];
+    return undefined;
+}
+
+export const matchesPattern = (pattern: RegExp, message: string): validator => {
+    return (value: inputValue) => {
+        if (!hasInputData(value)) return undefined;
+        const text = String(value);
+        if (!pattern.test(text)) return [message];
+        return undefined;
+    }
+}
+
+export const email = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(text)) return ["Please enter a valid email address"];
+    return undefined;
+}
+
+export const eq = (password: string): validator => {
+    return (value: inputValue) => {
+        if (!hasInputData(value)) return undefined;
+        const text = String(value);
+        if (text !== password) return ["Values do not match"];
+        return undefined;
+    }
 }

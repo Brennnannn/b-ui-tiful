@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Plus, ArrowLeftToLine } from "lucide-react";
 import { twMerge } from "tailwind-merge";
@@ -31,15 +31,34 @@ const schemes: Record<ButtonScheme, string> = {
 export function Button({
   scheme = "default",
   className = "",
+  onClick,
+  type,
+  disabled,
   ...props
 }: ButtonProps) {
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const [isInsideAnchor, setIsInsideAnchor] = useState(false);
+
+  useEffect(() => {
+    const button = buttonRef.current;
+    if (!button) return;
+    setIsInsideAnchor(Boolean(button.closest("a[href]")));
+  }, []);
+
+  const isInteractive = !disabled && (Boolean(onClick) || isInsideAnchor || type === "submit");
+
   return (
     <button
+      ref={buttonRef}
       className={twMerge(
-        'flex flex-row items-center px-4 py-2 rounded-lg brightness-90 enabled:hover:brightness-100 enabled:cursor-pointer disabled:brightness-60 text-text',
+        "flex flex-row items-center px-4 py-2 rounded-lg brightness-90 disabled:brightness-60 text-text",
+        isInteractive && "hover:brightness-100 cursor-pointer",
         schemes[scheme],
         className
       )}
+      disabled={disabled}
+      type={type}
+      onClick={onClick}
       {...props}
     />
   );
