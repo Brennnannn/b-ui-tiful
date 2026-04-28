@@ -91,6 +91,25 @@ export const email = (value: inputValue) => {
     return undefined;
 }
 
+export const phone = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    const phoneRegex = /^\+?[1-9]\d{1,14}$/;
+    if (!phoneRegex.test(text)) return ["Please enter a valid phone number"];
+    return undefined;
+}
+
+export const url = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    // At least one dot that is not the first or last character,
+    // and only URL-safe characters.
+    const text = String(value);
+    const urlRegex = /^(?=.*\.)(?!.+\.$)(?!\.)[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+$/;
+    if (!urlRegex.test(text)) return ["Please enter a valid URL"];
+    return undefined;
+}
+
+
 export const eq = (password: string): validator => {
     return (value: inputValue) => {
         if (!hasInputData(value)) return undefined;

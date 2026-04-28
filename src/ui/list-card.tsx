@@ -26,7 +26,7 @@ export function ListCard({ head, children }: ListCardProps) {
                 {items.length > 0 ?
                     items.map((c) => c)
                     :
-                    <span className="self-center text-textMuted text-s italic">No results</span>
+                    <span className="self-center text-text-muted text-s italic">No results</span>
                 }
             </div>
         </Card>

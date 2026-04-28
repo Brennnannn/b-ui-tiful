@@ -8,6 +8,7 @@ interface SearchHeaderProps {
     title: string;
     onSearch: () => Promise<void>;
     minLength?: number;
+
 }
 
 /**
@@ -32,8 +33,6 @@ interface SearchHeaderProps {
 export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0 }: SearchHeaderProps) {
     const [loading, setLoading] = useState(false);
 
-
-
     const handleSearch = async () => {
         if (loading) return;
         setLoading(true);
@@ -48,7 +47,7 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
         <div className="flex gap-2">
             <div className="flex-1">
                 <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-textMuted h-5 w-5" />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted h-5 w-5" />
                     <input
                         type="text"
                         placeholder={`Search ${title}...`}

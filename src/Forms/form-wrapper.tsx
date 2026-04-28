@@ -1,4 +1,4 @@
-import { createContext, useReducer } from "react";
+import { createContext, useEffect, useReducer, useState } from "react";
 import { inputValue } from "./form-fields";
 import { validator } from "./form-validations";
 
@@ -26,11 +26,21 @@ export interface SetErrorParams {
 
 export interface FormFullContextType {
     form: Record<string, any>;
-    dispatch: React.Dispatch<{ type: string; value: inputValue }>;
+    dispatch: React.Dispatch<FormAction>;
+    getFormField: (field: string) => any;
+    setFormField: (field: string, value: any) => void;
+    insertArrayItem: (field: string, value: any, index?: number) => void;
+    removeArrayItem: (field: string, index: number) => void;
 }
 
 export const FormContext = createContext<((field: string) => FormContextType) | null>(null);  //Create a context to provide our form state and dispatch function to child components
 export const FormFullContext = createContext<FormFullContextType | null>(null);
+
+export type FormAction =
+    | { kind: "set"; type: string; value: any }
+    | { kind: "reset"; value: Record<string, any> }
+    | { kind: "array-insert"; type: string; value: any; index?: number }
+    | { kind: "array-remove"; type: string; index: number };
 
 interface FormWrapperProps<TForm extends Record<string, any>> {
     initial: TForm;
@@ -47,24 +57,34 @@ export function FormWrapper<TForm extends Record<string, any>>({ initial, childr
     }
 
     type ErrorState = Record<string, FieldError | null>;
+    type ErrorAction = {
+        type?: string;
+        value?: FieldError | null;
+        reset?: boolean;
+    };
 
     const getByPath = (obj: any, path: string) => {
         return path.split(".").reduce<any>((acc, key) => (acc == null ? undefined : acc[key]), obj);
     }
 
-    const setByPath = (obj: any, path: string, value: inputValue) => {
+    const isArrayIndex = (segment: string) => /^\d+$/.test(segment);
+
+    const setByPath = (obj: any, path: string, value: any) => {
         const keys = path.split(".");
         const root = Array.isArray(obj) ? [...obj] : { ...obj };
         let cursor = root;
 
         for (let i = 0; i < keys.length - 1; i++) {
             const key = keys[i]!;
+            const nextKey = keys[i + 1]!;
             const current = cursor[key];
             cursor[key] = Array.isArray(current)
                 ? [...current]
                 : (current && typeof current === "object")
                     ? { ...current }
-                    : {};
+                    : isArrayIndex(nextKey)
+                        ? []
+                        : {};
             cursor = cursor[key];
         }
 
@@ -73,22 +93,67 @@ export function FormWrapper<TForm extends Record<string, any>>({ initial, childr
         return root;
     }
 
-    type FormAction = { type: string; value: inputValue };
+    const insertByPath = (obj: any, path: string, value: any, index?: number) => {
+        const current = getByPath(obj, path);
+        const array = Array.isArray(current) ? [...current] : [];
+        const safeIndex = index === undefined
+            ? array.length
+            : Math.max(0, Math.min(index, array.length));
+        array.splice(safeIndex, 0, value);
+        return setByPath(obj, path, array);
+    }
+
+    const removeByPath = (obj: any, path: string, index: number) => {
+        const current = getByPath(obj, path);
+        const array = Array.isArray(current) ? [...current] : [];
+        if (index < 0 || index >= array.length) return obj;
+        array.splice(index, 1);
+        return setByPath(obj, path, array);
+    }
+
+    const [initialized, setInitialized] = useState<TForm>(initial);
 
     const [form, dispatch] = useReducer(
-        (state: TForm, action: FormAction) => setByPath(state, action.type, action.value),
+        (state: TForm, action: FormAction) => {
+            if (action.kind === "reset") {
+                return action.value as TForm;
+            }
+            if (action.kind === "array-insert") {
+                return insertByPath(state, action.type, action.value, action.index);
+            }
+            if (action.kind === "array-remove") {
+                return removeByPath(state, action.type, action.index);
+            }
+            return setByPath(state, action.type, action.value);
+        },
         initial
     );  //Use useReducer to manage our form state, initialized with the provided initial values
+
     const [errors, dispatchErrors] = useReducer(
-        (state: ErrorState, action: { type: string; value: FieldError | null }) => ({ ...state, [action.type]: action.value }),
+        (state: ErrorState, action: ErrorAction) => {
+            if (action.reset) {
+                return {} as ErrorState;
+            }
+            if (action.type) {
+                return { ...state, [action.type]: action.value ?? null };
+            }
+            return state;
+        },
         {} as ErrorState
     );  //State to hold validation errors for our form fields
-    //export const FormContext = createContext<[fieldsType, React.Dispatch<Action>] | null>(null);  //Create a context to provide our form state and dispatch function to child components
+
+    useEffect(() => {
+        if (initialized !== initial) {
+            dispatchErrors({ reset: true })
+            dispatch({ kind: "reset", value: initial })
+            setInitialized(initial);
+        }
+    }, [initial, initialized])
 
     const scopedContext = (fieldName: string) => {
         return {
             field: getByPath(form, fieldName), //Get the value of the specified field
-            setField: (input: inputValue) => dispatch({ type: fieldName, value: input }), //dispatch the specified field
+            setField: (input: inputValue) => dispatch({ kind: "set", type: fieldName, value: input }), //dispatch the specified field
             errors: errors[fieldName]?.messages, //Get the error message for the specified field
             setErrors: ({ errors, messages }: SetErrorParams) => {  //Function to set validation errors for the specified field
                 const newError: FieldError = {
@@ -117,7 +182,14 @@ export function FormWrapper<TForm extends Record<string, any>>({ initial, childr
     }
 
     return (
-        <FormFullContext.Provider value={{ form, dispatch }}>
+        <FormFullContext.Provider value={{
+            form,
+            dispatch,
+            getFormField: (field) => getByPath(form, field),
+            setFormField: (field, value) => dispatch({ kind: "set", type: field, value }),
+            insertArrayItem: (field, value, index) => dispatch({ kind: "array-insert", type: field, value, index }),
+            removeArrayItem: (field, index) => dispatch({ kind: "array-remove", type: field, index })
+        }}>
             <FormContext.Provider value={scopedContext}>
                 <form className={className}
                     onSubmit={e => attemptSubmit(e)}

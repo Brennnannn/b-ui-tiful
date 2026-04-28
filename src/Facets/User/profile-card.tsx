@@ -97,7 +97,7 @@ export function ProfileCardFull({
                         </div>
                     ) : (
                         <span className={
-                            `italic ${!showTags && role === 'client' ? 'text-textMuted' :
+                            `italic ${!showTags && role === 'client' ? 'text-text-muted' :
                                 role === 'staff' ? 'text-staff' :
                                     role === 'admin' ? 'text-admin' :
                                         role === 'both' ? 'text-both' :

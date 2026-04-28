@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SearchHeader } from './search-header';
 import { TableResults, SearchPagination, Frame } from '@bear-behavior/ui';
 import { Card } from '../ui/card';
@@ -38,11 +38,13 @@ export function UniversalSearch({
     resultsLength,
     isManager = true,
     isOutlet = true,
-    children
+    children,
 }: UniversalSearchProps) {
     const [searchQuery, setSearchQuery] = useState('');
     const [range, setRange] = useState<number[]>([0, pageLength - 1]);
     const { id } = useParams();
+
+
     return (
         <>
             {(!id || !isOutlet) && <Frame format='centered'>
@@ -52,6 +54,7 @@ export function UniversalSearch({
                         setSearchQuery={setSearchQuery}
                         title={searchTitle}
                         onSearch={() => handleSearch(searchQuery)}
+
                     />
                 </Card>
 

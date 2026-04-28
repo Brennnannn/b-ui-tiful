@@ -32,7 +32,7 @@ export function Button({
   scheme = "default",
   className = "",
   onClick,
-  type,
+  type = "button",
   disabled,
   ...props
 }: ButtonProps) {

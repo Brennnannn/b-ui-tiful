@@ -9,6 +9,7 @@ interface SearchResultsProps {
     children: React.ReactNode;
     colSpan?: number;
     range?: number[];
+    overflow?: boolean;
 }
 
 
@@ -30,7 +31,7 @@ interface SearchResultsProps {
  * </TableResults>
  */
 
-export function TableResults({ headers, children, colSpan, range }: SearchResultsProps) {
+export function TableResults({ headers, children, colSpan, range, overflow = true }: SearchResultsProps) {
     const hasRows = React.Children.count(children) > 0;
 
     // Apply client-side pagination if range is provided
@@ -39,7 +40,7 @@ export function TableResults({ headers, children, colSpan, range }: SearchResult
         : children;
 
     return (
-        <div className="shadow rounded-lg overflow-auto w-full flex-1 min-h-0">
+        <div className={`shadow rounded-lg w-full flex-1 min-h-0 ${overflow ? 'overflow-auto' : 'text-ellipsis overflow-hidden'}`}>
             <table className="min-w-full w-full divide-y divide-trim">
                 <thead className="sticky top-0 bg-background z-10">
                     <tr>
@@ -55,12 +56,12 @@ export function TableResults({ headers, children, colSpan, range }: SearchResult
                         ))}
                     </tr>
                 </thead>
-                <tbody className=" divide-y">
+                <tbody className=" divide-y bg-surface">
                     {hasRows ? paginatedChildren : (
                         <tr>
                             <td
                                 colSpan={colSpan || headers.length}
-                                className="px-6 py-4 text-center italic text-textMuted"
+                                className="px-6 py-4 text-center italic text-text-muted"
                             >
                                 No Results Found
                             </td>

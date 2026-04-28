@@ -1,8 +1,6 @@
 import { useContext } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
-import { Button, ForgotPassword } from "@bear-behavior/ui";
-import { SupabaseClient } from "@supabase/supabase-js";
+import { Button } from "@bear-behavior/ui";
 import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { email, eq, minLength, required, validator } from "../Forms/form-validations";

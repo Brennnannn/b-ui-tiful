@@ -12,7 +12,7 @@ const PRIVACY_URL = "https://pwnesfoisberxdeovfez.supabase.co/storage/v1/object/
 export function PrivacyFooter() {
     return (
         <footer
-            className="w-full text-center py-3 text-textMuted"
+            className="w-full text-center py-3 text-text-muted"
             style={{
                 position: "absolute",
                 bottom: 0,

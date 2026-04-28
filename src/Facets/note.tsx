@@ -58,7 +58,7 @@ export function NoteFull({
                 onChange={handleContentChange}
                 readOnly={readonly}
                 placeholder={readonly ? '' : 'Enter your note content here...'}
-                className={`w-full min-h-[100px] p-2 border rounded-md transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-200 ${readonly ? 'bg-gray-100 text-textMuted cursor-default' : 'bg-background text-text'
+                className={`w-full min-h-[100px] p-2 border rounded-md transition-colors focus:border-blue-500 focus:ring-2 focus:ring-blue-200 ${readonly ? 'bg-gray-100 text-text-muted cursor-default' : 'bg-background text-text'
                     }`}
             />
         </div>

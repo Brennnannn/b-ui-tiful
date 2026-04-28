@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { SupabaseClient } from "@supabase/supabase-js";
+import { supabaseCtx } from "../context/supabaseContext";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { email, required, validator } from "../Forms/form-validations";
@@ -22,8 +22,8 @@ interface formShape {
  * <ForgotPassword />
  * ```
  */
-export function ForgotPassword({ supabase, signIn = false, signUp = true }: authPageProps) {
-
+export function ForgotPassword({ signIn = false, signUp = true }: authPageProps) {
+    const supabase = supabaseCtx();
     const navigate = useNavigate();
     const [incorrect, setIncorrect] = useState<boolean>(false);
 

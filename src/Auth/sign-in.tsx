@@ -1,12 +1,12 @@
 import { Link, useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { SupabaseClient } from "@supabase/supabase-js";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { email, required } from "../Forms/form-validations";
 import { useState } from "react";
 import { authPageProps } from "./authPageInterface";
+import { supabaseCtx } from "../context/supabaseContext";
 
 interface formShape {
     email: string;
@@ -23,13 +23,14 @@ interface formShape {
  * <SignIn />
  * ```
  */
-export function SignIn({ supabase, forgotPassword = true, signUp = true }: authPageProps) {
+export function SignIn({ forgotPassword = true, signUp = true }: authPageProps) {
 
     const form: formShape = {
         email: '',
         password: ''
     };
 
+    const supabase = supabaseCtx();
     const navigate = useNavigate();
     const [incorrect, setIncorrect] = useState<boolean>(false);
 

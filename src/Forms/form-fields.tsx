@@ -2,16 +2,19 @@ import { InputHTMLAttributes, useContext, useEffect, useRef, useState } from "re
 import { twMerge } from "tailwind-merge";
 import { FieldPath, FormContext, FormContextType } from "./form-wrapper";
 import { required } from "./form-validations";
+import { Info } from "lucide-react";
 
 export type inputValue = InputHTMLAttributes<HTMLInputElement>["value"];
 
 interface FormFieldProps<TForm extends Record<string, any> = Record<string, any>> extends InputHTMLAttributes<HTMLInputElement> {
     fieldName: FieldPath<TForm>;
     label?: string;
+    info?: string;
+
     validation?: (value: inputValue) => string[] | undefined;
 }
 
-export function FormField<TForm extends Record<string, any> = Record<string, any>>({ fieldName, label, validation, ...inputProps }: FormFieldProps<TForm>) {
+export function FormField<TForm extends Record<string, any> = Record<string, any>>({ fieldName, label, validation, info: info, ...inputProps }: FormFieldProps<TForm>) {
     const [touched, setTouched] = useState(false);
     const fieldContext = useContext(FormContext);
     if (!fieldContext) {
@@ -23,6 +26,11 @@ export function FormField<TForm extends Record<string, any> = Record<string, any
     const validationRef = useRef(validation);
     const setErrorsRef = useRef(setErrors);
     const validationRunnerRef = useRef((value: inputValue) => validationRef.current?.(value));
+
+    const style = `px-1 block w-full rounded-lg 
+                    border border-trim bg-background 
+                    text-text placeholder-text-muted 
+                    focus:border-primary focus:ring-primary`;
 
     useEffect(() => {
         validationRef.current = validation;
@@ -50,24 +58,38 @@ export function FormField<TForm extends Record<string, any> = Record<string, any
 
     return (
         <div className="flex flex-col flex-1">
-            {label && <label htmlFor={fieldNameString} className="text-sm font-medium text-text">
-                {displayLabel}
-            </label>}
-            <input
-                {...inputProps}
-                id={fieldNameString}
-                type={inputProps.type ?? "text"}
-                placeholder={inputProps.placeholder}
-                className={twMerge(`
-                    px-1 block w-full rounded-lg 
-                    border border-trim bg-background 
-                    text-text placeholder-textMuted 
-                    focus:border-primary focus:ring-primary`,
-                    inputProps.className)}
-                value={field}
-                onChange={e => setField(e.target.value)}
-                onBlur={() => setTouched(true)}
-            />
+            <div className="flex flex-row gap-1 items-center" >
+                {label && <label htmlFor={fieldNameString} className="text-sm font-medium text-text">
+                    {displayLabel}{validation == undefined ? "" : "*"}
+                </label>}
+                {info && (
+                    <div title={info}>
+                        <Info className="h-3 w-3 text-text-muted cursor-pointer" />
+                    </div>
+                )}
+            </div>
+
+            {inputProps.type == 'textarea' ?
+                <textarea
+                    id={fieldNameString}
+                    placeholder={inputProps.placeholder}
+                    className={twMerge(style, inputProps.className)}
+                    rows={5}
+                    value={field}
+                    onChange={e => setField(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                />
+
+                : <input
+                    {...inputProps}
+                    id={fieldNameString}
+                    type={inputProps.type ?? "text"}
+                    placeholder={inputProps.placeholder}
+                    className={twMerge(style, inputProps.className)}
+                    value={field}
+                    onChange={e => setField(e.target.value)}
+                    onBlur={() => setTouched(true)}
+                />}
             <ErrorHandler messages={errors} />
         </div>
     )

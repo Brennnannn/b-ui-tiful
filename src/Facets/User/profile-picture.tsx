@@ -157,7 +157,7 @@ export function ProfilePicture({
                 />
             ) : (
                 <div className="flex items-center justify-center w-full h-full">
-                    <UserRound className="text-textMuted w-2/3 h-2/3" />
+                    <UserRound className="text-text-muted w-2/3 h-2/3" />
                 </div>
             )}
             {/* Hidden file input for upload, only rendered if not readonly */}
