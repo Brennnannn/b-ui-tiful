@@ -44,7 +44,6 @@ export function UniversalSearch({
     const [range, setRange] = useState<number[]>([0, pageLength - 1]);
     const { id } = useParams();
 
-
     return (
         <>
             {(!id || !isOutlet) && <Frame format='centered'>
