@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { format, parseISO } from 'date-fns';
 import { ActivityCard } from '@bear-behavior/ui';
 import { twMerge } from 'tailwind-merge';
-import { supabaseCtx } from '../context/supabaseContext';
+import { useSupabase } from '../context/supabaseContext';
 
 type EventCardProps = {
     id: string | null;
@@ -43,7 +43,7 @@ type EventRow = {
  * ```
  */
 export function EventCard({ id, children, className }: EventCardProps) {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const [eventRow, setEventRow] = useState<EventRow | null>(null);
     const [loading, setLoading] = useState(true);
 

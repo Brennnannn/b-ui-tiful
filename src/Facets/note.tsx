@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NoteTemplate } from '@bear-behavior/types';
 import { Eye, EyeOff, Lock, Unlock } from 'lucide-react';
-import { supabaseCtx } from '../context/supabaseContext';
+import { useSupabase } from '../context/supabaseContext';
 
 interface NoteFullProps {
     title: string;
@@ -98,7 +98,7 @@ export function Note({
     updateContent
 }: NoteProps) {
 
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const [template, setTemplate] = useState<Partial<NoteTemplate> | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -128,7 +128,7 @@ export function Note({
             }
             setLoading(false);
         })();
-    }, [id, templateID, showStatus, supabaseCtx]);
+    }, [id, templateID, showStatus, useSupabase]);
 
 
 

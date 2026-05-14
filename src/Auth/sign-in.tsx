@@ -6,7 +6,7 @@ import { FormField } from "../Forms/form-fields";
 import { email, required } from "../Forms/form-validations";
 import { useState } from "react";
 import { authPageProps } from "./authPageInterface";
-import { supabaseCtx } from "../context/supabaseContext";
+import { useSupabase } from "../context/supabaseContext";
 
 interface formShape {
     email: string;
@@ -30,7 +30,7 @@ export function SignIn({ forgotPassword = true, signUp = true }: authPageProps) 
         password: ''
     };
 
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const navigate = useNavigate();
     const [incorrect, setIncorrect] = useState<boolean>(false);
 

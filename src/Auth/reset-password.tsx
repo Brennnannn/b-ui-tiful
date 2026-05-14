@@ -2,7 +2,7 @@ import { useContext, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { supabaseCtx } from "../context/supabaseContext";
+import { useSupabase } from "../context/supabaseContext";
 import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { eq, minLength, required, validator } from "../Forms/form-validations";
@@ -27,7 +27,7 @@ interface formShape {
  * ```
  */
 export function ResetPassword({ requirements }: ResetPasswordProps) {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const navigate = useNavigate();
     const [incorrect, setIncorrect] = useState<string>();
 

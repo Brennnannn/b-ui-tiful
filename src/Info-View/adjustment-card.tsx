@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabaseCtx } from '../context/supabaseContext';
+import { useSupabase } from '../context/supabaseContext';
 import { Card } from '../ui/card';
 
 interface AdjustmentRenderVars {
@@ -70,7 +70,7 @@ interface AdjustmentDetails {
 export function AdjustmentCard({ id, children, className }: AdjustmentCardProps) {
     const [adjustment, setAdjustment] = useState<AdjustmentDetails | null>(null);
     const [loading, setLoading] = useState(true);
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
 
     useEffect(() => {
         async function fetchAdjustment() {
@@ -122,7 +122,7 @@ export function AdjustmentCard({ id, children, className }: AdjustmentCardProps)
         }
 
         fetchAdjustment();
-    }, [id, supabaseCtx]);
+    }, [id, useSupabase]);
 
     if (!adjustment || loading) {
         return (

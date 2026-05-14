@@ -3,7 +3,7 @@ import { monthIdentifier } from "@bear-behavior/util";
 import { isSameDay, parseISO } from "date-fns";
 import { X } from "lucide-react";
 import { useEffect, useState } from "react";
-import { supabaseCtx } from "../context/supabaseContext";
+import { useSupabase } from "../context/supabaseContext";
 
 const isAssignmentEqual = (a: Partial<ScheduleAssignment>, b: Partial<ScheduleAssignment>): boolean => {
     return a.schedule_id === b.schedule_id &&
@@ -53,7 +53,7 @@ export const DaySchedules = ({
     entityType,
     entityId
 }: DaySchedulesProps) => {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const [dayAssignments, setDayAssignments] = useState<Partial<ScheduleAssignment>[] | undefined>([]);
     const monthKey = day !== null ? -1 : monthIdentifier(currentMonth);
     const monthdispatch = (assignments: Partial<ScheduleAssignment>[]) => {
@@ -115,7 +115,7 @@ export const DaySchedules = ({
 
 async function prioritySort(
     schedules: Partial<ScheduleAssignment>[],
-    supabase: ReturnType<typeof supabaseCtx>
+    supabase: ReturnType<typeof useSupabase>
 ): Promise<Partial<ScheduleAssignment>[]> {
     //Seperate items with client_id and tag_id into clientSchedules and tagSchedules
 
@@ -149,7 +149,7 @@ interface ScheduleEntryProps {
 }
 
 const ScheduleEntry = ({ assignment, removeCallback }: ScheduleEntryProps) => {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const [scheduleName, setScheduleName] = useState<string>('');
     const [tag, setTag] = useState<Partial<TagTemplate>>();
 

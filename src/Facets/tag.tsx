@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { supabaseCtx } from '../context/supabaseContext';
+import { useSupabase } from '../context/supabaseContext';
 
 /**
  * Tag component displays a styled tag given text and an optional color.
@@ -88,7 +88,7 @@ type TagTemplate = {
 
 export function Tag({ id, children }: TagProps) {
     const [tag, setTag] = useState<TagTemplate | null>(null);
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
 
     useEffect(() => {
         let isMounted = true;
@@ -107,7 +107,7 @@ export function Tag({ id, children }: TagProps) {
         }
         fetchTag();
         return () => { isMounted = false; };
-    }, [id, supabaseCtx]);
+    }, [id, useSupabase]);
 
 
     if (!tag) {

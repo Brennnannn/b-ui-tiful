@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { PermissionType } from '@bear-behavior/types';
 import { Card, Tag, ProfilePicture } from '@bear-behavior/ui';
 import { headerBumpCtx, screenSizeCtx } from '../../context/bearContext';
-import { supabaseCtx } from '../../context/supabaseContext';
+import { useSupabase } from '../../context/supabaseContext';
 
 type ProfileCardFullProps = {
     firstName: string;
@@ -141,7 +141,7 @@ type ProfileCardProps = {
  */
 
 export function ProfileCard({ id, showTags = false, imageReadOnly = true }: ProfileCardProps) {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const size = screenSizeCtx();
     const headerBump = headerBumpCtx(true);
     const [profile, setProfile] = useState<null | (

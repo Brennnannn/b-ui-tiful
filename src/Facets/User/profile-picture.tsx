@@ -1,6 +1,6 @@
 import { UserRound } from 'lucide-react';
 import { useRef, useEffect, useState } from 'react';
-import { supabaseCtx } from '../../context/supabaseContext';
+import { useSupabase } from '../../context/supabaseContext';
 
 type ProfilePictureProps = {
     imageUrl: string | null | undefined;
@@ -47,7 +47,7 @@ export function ProfilePicture({
     readonly = true,
     size = 'md',
 }: ProfilePictureProps) {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const inputRef = useRef<HTMLInputElement>(null);
     const [displayUrl, setDisplayUrl] = useState<string | null>(null);
 

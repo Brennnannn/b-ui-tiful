@@ -13,7 +13,7 @@ export function SupabaseProvider({ supabase, children }: SupabaseProviderProps) 
     return createElement(clientContext.Provider, { value: supabase }, children)
 }
 
-export function supabaseCtx() {
+export function useSupabase() {
     const supabase = useContext(clientContext)
 
     if (!supabase) {

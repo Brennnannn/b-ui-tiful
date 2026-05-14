@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react';
 import type { Schedule, ScheduleAssignment } from '@bear-behavior/types';
 import { monthIdentifier } from '@bear-behavior/util';
 import { TableRow, UniversalSearch, Card, CalendarDay, CalendarWeek, CalendarMonth } from '@bear-behavior/ui';
-import { supabaseCtx } from '../context/supabaseContext';
+import { useSupabase } from '../context/supabaseContext';
 import { useParams } from 'react-router-dom';
 import { DaySchedules } from './scheduler-day';
+import { SupabaseClient } from '@supabase/supabase-js';
 
 interface SchedulerFormProps {
     entityType: 'client' | 'tag';
@@ -27,7 +28,7 @@ interface SchedulerFormProps {
  * <SchedulerForm entityType="client" scheduleForm={form.assignments} scheduleDispatch={dispatch} />
  */
 export function SchedulerForm({ entityType, entityId: propEntityId, scheduleForm, scheduleDispatch, clientTags }: SchedulerFormProps) {
-    const supabase = supabaseCtx();
+    const supabase = useSupabase();
     const { id: routeId } = useParams();
     const id = propEntityId ?? routeId;
     const [schedules, setSchedules] = useState<Partial<Schedule>[]>([]);
@@ -249,9 +250,9 @@ export function SchedulerForm({ entityType, entityId: propEntityId, scheduleForm
 export async function saveSchedule(
     schedule: Map<number, Partial<ScheduleAssignment>[]>,
     entityID: string,
-    entityType: 'client' | 'tag'
+    entityType: 'client' | 'tag',
+    supabase: SupabaseClient
 ) {
-    const supabase = supabaseCtx();
     const entityField = entityType === 'client' ? 'client_id' : 'tag_id';
 
     schedule.forEach(async (value, key) => {
