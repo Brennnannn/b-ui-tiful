@@ -31,6 +31,7 @@ export interface FormFullContextType {
     setFormField: (field: string, value: any) => void;
     insertArrayItem: (field: string, value: any, index?: number) => void;
     removeArrayItem: (field: string, index: number) => void;
+    validate: () => boolean;
 }
 
 export const FormContext = createContext<((field: string) => FormContextType) | null>(null);  //Create a context to provide our form state and dispatch function to child components
@@ -165,8 +166,7 @@ export function FormWrapper<TForm extends Record<string, any>>({ initial, childr
         } as FormContextType;
     }
 
-    const attemptSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
+    const validate = (): boolean => {
         let hasErrors = false;
         for (const field in errors) {
             const error = errors[field];
@@ -178,7 +178,12 @@ export function FormWrapper<TForm extends Record<string, any>>({ initial, childr
                 }
             }
         }
-        if (!hasErrors) onSubmit?.(form);
+        return !hasErrors;
+    }
+
+    const attemptSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        if (validate()) onSubmit?.(form);
     }
 
     return (
@@ -188,7 +193,8 @@ export function FormWrapper<TForm extends Record<string, any>>({ initial, childr
             getFormField: (field) => getByPath(form, field),
             setFormField: (field, value) => dispatch({ kind: "set", type: field, value }),
             insertArrayItem: (field, value, index) => dispatch({ kind: "array-insert", type: field, value, index }),
-            removeArrayItem: (field, index) => dispatch({ kind: "array-remove", type: field, index })
+            removeArrayItem: (field, index) => dispatch({ kind: "array-remove", type: field, index }),
+            validate
         }}>
             <FormContext.Provider value={scopedContext}>
                 <form className={className}

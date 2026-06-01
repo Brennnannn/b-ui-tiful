@@ -118,3 +118,11 @@ export const eq = (password: string): validator => {
         return undefined;
     }
 }
+
+export const pastDate = (value: inputValue) => {
+    if (!hasInputData(value)) return undefined;
+    const text = String(value);
+    const today = new Date().toISOString().split('T')[0]!;
+    if (text >= today) return ["Date must be in the past"];
+    return undefined;
+}
