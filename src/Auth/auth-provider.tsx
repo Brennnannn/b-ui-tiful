@@ -1,9 +1,10 @@
 import { createContext, useContext, useEffect, useState, useMemo } from 'react';
-import { SupabaseClient, User } from '@supabase/supabase-js';
+import { AuthChangeEvent, SupabaseClient, User } from '@supabase/supabase-js';
 
 interface AuthProviderProps {
     children: React.ReactNode;
     supabase: SupabaseClient;
+    onCleanup?: (event: AuthChangeEvent) => void;
 }
 
 interface AuthContextType {
@@ -28,7 +29,7 @@ const AuthContext = createContext<AuthContextType>({ user: null, loading: true }
  * </AuthProvider>
  * ```
  */
-export function AuthProvider({ children, supabase }: { children: React.ReactNode; supabase: SupabaseClient }) {
+export function AuthProvider({ children, supabase, onCleanup }: AuthProviderProps) {
     const [user, setUser] = useState<User | null>(null);
     const [loading, setLoading] = useState(true);
 
@@ -42,8 +43,12 @@ export function AuthProvider({ children, supabase }: { children: React.ReactNode
         // Listen for auth changes
         const {
             data: { subscription },
-        } = supabase.auth.onAuthStateChange((_event, session) => {
+        } = supabase.auth.onAuthStateChange((event, session) => {
             const newUser = session?.user ?? null;
+
+            if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+                onCleanup?.(event);
+            }
 
             setUser(prevUser => {
                 // Only update if user ID actually changed
@@ -55,7 +60,7 @@ export function AuthProvider({ children, supabase }: { children: React.ReactNode
         });
 
         return () => subscription.unsubscribe();
-    }, []);
+    }, [supabase, onCleanup]);
 
     // Memoize the context value to prevent unnecessary re-renders
     const contextValue = useMemo(() => ({

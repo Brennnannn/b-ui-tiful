@@ -48,7 +48,7 @@ export function AuthBase({
     ].filter((link): link is { to: string; text: string } => Boolean(link));
 
     return (
-        <div className="flex flex-col items-center p-16">
+        <div className="flex w-screen h-screen flex-col items-center p-16 bg-background">
             <div className="max-w-xl w-full h-auto mb-10 hover:cursor-pointer">
                 <Link to="/">
                     <TextLogoSVG className=" text-primary" />
