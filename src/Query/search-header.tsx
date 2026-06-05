@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@bear-behavior/ui";
 
@@ -8,7 +8,6 @@ interface SearchHeaderProps {
     title: string;
     onSearch: () => Promise<void>;
     minLength?: number;
-
 }
 
 /**
@@ -32,6 +31,10 @@ interface SearchHeaderProps {
 
 export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0 }: SearchHeaderProps) {
     const [loading, setLoading] = useState(false);
+
+    useEffect(() => {
+        handleSearch();
+    }, []);
 
     const handleSearch = async () => {
         if (loading) return;

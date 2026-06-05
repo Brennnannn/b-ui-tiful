@@ -49,6 +49,7 @@ export function UniversalSearch({
             {(!id || !isOutlet) && <Frame format='centered'>
                 <Card className='p-2 w-full flex-shrink-0'>
                     <SearchHeader
+                        key={id || 'search'}
                         searchQuery={searchQuery}
                         setSearchQuery={setSearchQuery}
                         title={searchTitle}

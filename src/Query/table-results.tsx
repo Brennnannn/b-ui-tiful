@@ -56,7 +56,7 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
                         ))}
                     </tr>
                 </thead>
-                <tbody className=" divide-y bg-surface">
+                <tbody className=" divide-y divide-trim bg-surface">
                     {hasRows ? paginatedChildren : (
                         <tr>
                             <td
