@@ -1,13 +1,13 @@
 import { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import { AuthChangeEvent, SupabaseClient, User } from '@supabase/supabase-js';
 
-interface AuthProviderProps {
+type AuthProviderProps = {
     children: React.ReactNode;
     supabase: SupabaseClient;
     onCleanup?: (event: AuthChangeEvent) => void;
 }
 
-interface AuthContextType {
+type AuthContextType = {
     user: User | null;
     loading: boolean;
 }

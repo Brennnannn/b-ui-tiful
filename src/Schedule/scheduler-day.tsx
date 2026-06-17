@@ -16,7 +16,7 @@ const isAssignmentEqual = (a: Partial<ScheduleAssignment>, b: Partial<ScheduleAs
             : a.week_day === b.week_day);
 };
 
-interface DaySchedulesProps {
+type DaySchedulesProps = {
     day?: number | null;
     date?: Date | null;
     currentMonth: Date;
@@ -56,7 +56,7 @@ interface DaySchedulesProps {
  * />
  * ```
  */
-export const DaySchedules = ({
+export function DaySchedules({
     day,
     date,
     currentMonth,
@@ -65,7 +65,7 @@ export const DaySchedules = ({
     selectedSchedule,
     entityType,
     entityId
-}: DaySchedulesProps) => {
+}: DaySchedulesProps) {
     const supabase = useSupabase();
     const [dayAssignments, setDayAssignments] = useState<Partial<ScheduleAssignment>[] | undefined>([]);
     const monthKey = day !== null ? -1 : monthIdentifier(currentMonth);
@@ -77,8 +77,8 @@ export const DaySchedules = ({
     const monthForm = scheduleForm.get(monthKey);
 
     useEffect(() => {
-        const scopeSchedules = async () => {
-            if (monthForm) {    //If assignments exist in that month
+        (async () => {
+            if (monthForm) {
                 const dayOrDate = monthForm
                     .filter((assignment) =>
                         (assignment.week_day === day && assignment.assignment_type === 'weekday')
@@ -87,8 +87,7 @@ export const DaySchedules = ({
                 const prioritized = await prioritySort(dayOrDate, supabase);
                 setDayAssignments(prioritized);
             }
-        }
-        scopeSchedules();
+        })();
     }, [monthForm, day, date, supabase])
 
     return (
@@ -124,7 +123,7 @@ export const DaySchedules = ({
             </ul>
         </div>
     );
-};
+}
 
 async function prioritySort(
     schedules: Partial<ScheduleAssignment>[],
@@ -156,12 +155,12 @@ async function prioritySort(
 
 }
 
-interface ScheduleEntryProps {
+type ScheduleEntryProps = {
     assignment: Partial<ScheduleAssignment>;
     removeCallback?: () => void;
 }
 
-const ScheduleEntry = ({ assignment, removeCallback }: ScheduleEntryProps) => {
+function ScheduleEntry({ assignment, removeCallback }: ScheduleEntryProps) {
     const supabase = useSupabase();
     const [scheduleName, setScheduleName] = useState<string>('');
     const [tag, setTag] = useState<Partial<TagTemplate>>();
