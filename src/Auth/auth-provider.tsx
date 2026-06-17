@@ -15,16 +15,17 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({ user: null, loading: true });
 
 /**
- * Provides authentication context to the application.
- * Manages user authentication state and loading status using Supabase auth.
- * Listens for authentication state changes and provides the current user and loading state
- * to child components through the AuthContext.
+ * Provides authentication state (`user` and `loading`) to the component tree via context.
+ * Subscribes to Supabase auth state changes and triggers `onCleanup` on sign-out or user deletion.
+ * Re-renders children only when the user ID actually changes to minimize churn.
  *
- * @param {React.ReactNode} children - The child components that will have access to the auth context
+ * @param {React.ReactNode} children - Components that consume auth context
+ * @param {SupabaseClient} supabase - The Supabase client instance
+ * @param {(event: AuthChangeEvent) => void} [onCleanup] - Optional callback fired on SIGNED_OUT or USER_DELETED
  *
  * @example
  * ```tsx
- * <AuthProvider>
+ * <AuthProvider supabase={supabase} onCleanup={clearLocalState}>
  *   <App />
  * </AuthProvider>
  * ```
@@ -75,6 +76,17 @@ export function AuthProvider({ children, supabase, onCleanup }: AuthProviderProp
     );
 }
 
+/**
+ * Returns the current auth context: `{ user, loading }`.
+ * Must be called inside an `AuthProvider`.
+ *
+ * @example
+ * ```tsx
+ * const { user, loading } = useAuth();
+ * if (loading) return <Spinner />;
+ * if (!user) return <SignIn />;
+ * ```
+ */
 export function useAuth() {
     return useContext(AuthContext);
 }

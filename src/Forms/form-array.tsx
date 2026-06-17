@@ -22,6 +22,28 @@ interface FormArrayProps<TItem extends Record<string, any>> {
     removeLabel?: string;
 }
 
+/**
+ * Renders a dynamic list of repeated form item groups backed by an array field in `FormWrapper`.
+ * Each item is wrapped in an `ArrayFieldContext` so nested `ArrayField` components resolve paths automatically.
+ * Enforces `minimumItems` by pre-populating the array on mount.
+ *
+ * @param {string} fieldName - Dot-path key on the form state that holds the array
+ * @param {React.ReactNode} children - Field components (use `ArrayField` inside to get scoped paths)
+ * @param {() => TItem} createItem - Factory that returns a fresh blank item object
+ * @param {number} [minimumItems=1] - Minimum number of items to keep; remove button is hidden when at this count
+ * @param {string} [className] - Class override for the outer container (default: `flex flex-col gap-4`)
+ * @param {string} [itemClassName] - Class override for each item card
+ * @param {(index: number) => React.ReactNode} [itemHeader] - Optional render function for per-item headings
+ * @param {string} [addLabel="Add"] - Label for the add button
+ *
+ * @example
+ * ```tsx
+ * <FormArray fieldName="contacts" createItem={() => ({ name: '', phone: '' })}>
+ *   <ArrayField fieldName="name" label="Name" />
+ *   <ArrayField fieldName="phone" label="Phone" />
+ * </FormArray>
+ * ```
+ */
 export function FormArray<TItem extends Record<string, any>>({
     fieldName,
     children,
@@ -87,6 +109,22 @@ interface ArrayFieldProps extends React.ComponentProps<typeof FormField> {
     fieldName: string;
 }
 
+/**
+ * A `FormField` variant for use inside a `FormArray` item.
+ * Automatically prefixes `fieldName` with the parent array path and index,
+ * so you pass only the leaf key (e.g. `"name"` not `"contacts.0.name"`).
+ *
+ * @param {string} fieldName - Leaf field key within the current array item
+ * @param {string} [label] - Display label for the input
+ * @param {(value: inputValue) => string[] | undefined} [validation] - Optional validation function
+ *
+ * @example
+ * ```tsx
+ * <FormArray fieldName="contacts" createItem={() => ({ name: '' })}>
+ *   <ArrayField fieldName="name" label="Name" validation={required} />
+ * </FormArray>
+ * ```
+ */
 export function ArrayField({ fieldName, ...props }: ArrayFieldProps) {
     const context = useContext(ArrayFieldContext);
 

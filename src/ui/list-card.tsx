@@ -7,14 +7,20 @@ interface ListCardProps {
 }
 
 /**
- * @param {React.ReactNode} [head] - Optional header content for the card
- * @param {React.ReactNode} [children] - The list items to display in the card
- * @description A card component that displays a scrollable list of items with an optional header. Shows "No results" if no children are provided.
+ * Renders a fixed-width scrollable list card with an optional header.
+ * Shows an italic "No results" placeholder when no children are provided.
+ * Sized at `w-72 h-[32rem]` on sm+ breakpoints; full-width on mobile.
+ *
+ * @param {React.ReactNode} [head] - Optional header content rendered above the scrollable list
+ * @param {React.ReactNode} [children] - List item elements
+ *
  * @example
- * <ListCard head={<h3>My List</h3>}>
- *   <div>Item 1</div>
- *   <div>Item 2</div>
+ * ```tsx
+ * <ListCard head={<h3 className="p-2 font-bold">Clients</h3>}>
+ *   <div className="px-3 py-2">Alice</div>
+ *   <div className="px-3 py-2">Bob</div>
  * </ListCard>
+ * ```
  */
 export function ListCard({ head, children }: ListCardProps) {
     const items = React.Children.toArray(children)

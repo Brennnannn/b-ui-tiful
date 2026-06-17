@@ -42,6 +42,30 @@ function useCarousel() {
   return context
 }
 
+/**
+ * Root carousel container powered by Embla Carousel.
+ * Provides carousel context (scroll state, API) to child components.
+ * Supports keyboard navigation via arrow keys.
+ *
+ * @param {"horizontal" | "vertical"} [orientation="horizontal"] - Scroll direction
+ * @param {CarouselOptions} [opts] - Embla carousel options passed directly to the engine
+ * @param {CarouselPlugin} [plugins] - Embla plugins (e.g. autoplay)
+ * @param {(api: CarouselApi) => void} [setApi] - Callback to receive the Embla API instance
+ * @param {string} [className] - Additional Tailwind classes on the root div
+ * @param {React.ReactNode} children - Must include `CarouselContent` and optionally `CarouselPrevious`/`CarouselNext`
+ *
+ * @example
+ * ```tsx
+ * <Carousel>
+ *   <CarouselContent>
+ *     <CarouselItem>Slide 1</CarouselItem>
+ *     <CarouselItem>Slide 2</CarouselItem>
+ *   </CarouselContent>
+ *   <CarouselPrevious />
+ *   <CarouselNext />
+ * </Carousel>
+ * ```
+ */
 function Carousel({
   orientation = "horizontal",
   opts,
@@ -141,6 +165,19 @@ function Carousel({
 }
 Carousel.displayName = "Carousel"
 
+/**
+ * The scrollable viewport inside `Carousel`. Wraps slides in a flex row or column.
+ * Must be a direct child of `Carousel`.
+ *
+ * @param {string} [className] - Additional classes merged onto the inner flex container
+ *
+ * @example
+ * ```tsx
+ * <CarouselContent>
+ *   <CarouselItem>...</CarouselItem>
+ * </CarouselContent>
+ * ```
+ */
 function CarouselContent({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const { carouselRef, orientation } = useCarousel()
 
@@ -159,6 +196,18 @@ function CarouselContent({ className, ...props }: React.HTMLAttributes<HTMLDivEl
 }
 CarouselContent.displayName = "CarouselContent"
 
+/**
+ * A single slide within `CarouselContent`. Takes the full carousel width by default.
+ *
+ * @param {string} [className] - Additional classes merged onto the slide wrapper
+ *
+ * @example
+ * ```tsx
+ * <CarouselItem>
+ *   <img src="/photo.jpg" alt="slide" />
+ * </CarouselItem>
+ * ```
+ */
 function CarouselItem({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   const { orientation } = useCarousel()
 
@@ -177,6 +226,17 @@ function CarouselItem({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 }
 CarouselItem.displayName = "CarouselItem"
 
+/**
+ * A circular previous-slide button absolutely positioned to the left of `Carousel`.
+ * Disabled automatically when there is no previous slide.
+ *
+ * @param {string} [className] - Additional classes merged onto the button
+ *
+ * @example
+ * ```tsx
+ * <CarouselPrevious />
+ * ```
+ */
 function CarouselPrevious({ className, ...props }: React.ComponentProps<typeof Button>) {
   const { scrollPrev, canScrollPrev } = useCarousel()
 
@@ -197,6 +257,17 @@ function CarouselPrevious({ className, ...props }: React.ComponentProps<typeof B
 }
 CarouselPrevious.displayName = "CarouselPrevious"
 
+/**
+ * A circular next-slide button absolutely positioned to the right of `Carousel`.
+ * Disabled automatically when there is no next slide.
+ *
+ * @param {string} [className] - Additional classes merged onto the button
+ *
+ * @example
+ * ```tsx
+ * <CarouselNext />
+ * ```
+ */
 function CarouselNext({ className, ...props }: React.ComponentProps<typeof Button>) {
   const { scrollNext, canScrollNext } = useCarousel()
 

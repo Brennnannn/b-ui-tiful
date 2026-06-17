@@ -11,6 +11,28 @@ interface frameProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const FrameContext = createContext(false);
 
+/**
+ * Layout shell that applies a named format to its children.
+ * Nests cleanly — child `Frame` components detect a parent frame via `FrameContext` and remove
+ * redundant top padding. The `"horizontal"` format delegates entirely to `HorizontalScroller`.
+ *
+ * @param {"centered" | "full" | "cornered-start" | "cornered-end" | "horizontal" | "mobile-nav"} [format="full"] - Layout variant:
+ *   - `"centered"` — max-width card, horizontally centered with responsive padding
+ *   - `"full"` — fills available height, no padding
+ *   - `"cornered-start"` — full height, padding applied to top-left corner (standard page layout)
+ *   - `"cornered-end"` — full height, padding applied to bottom-right corner
+ *   - `"horizontal"` — horizontally scrollable row (renders `HorizontalScroller`)
+ *   - `"mobile-nav"` — full-height relative container for mobile drawer layouts
+ * @param {string} [className] - Additional Tailwind classes merged onto the inner content div
+ * @param {React.ReactNode} [children] - Page or section content
+ *
+ * @example
+ * ```tsx
+ * <Frame format="centered">
+ *   <MyPageContent />
+ * </Frame>
+ * ```
+ */
 export function Frame({ className, format = 'full', ...props }: frameProps) {
     const hasParentFrame = useContext(FrameContext);
 
@@ -58,6 +80,21 @@ export function Frame({ className, format = 'full', ...props }: frameProps) {
     )
 }
 
+/**
+ * A horizontally scrollable container that intercepts vertical wheel events and converts
+ * them to horizontal scroll, enabling trackpad-style navigation on overflow content.
+ * Wraps children in a `Frame format="cornered-end"` for consistent padding.
+ *
+ * @param {string} [className] - Additional classes merged onto the scroll container
+ * @param {React.ReactNode} [children] - Content that may overflow horizontally
+ *
+ * @example
+ * ```tsx
+ * <HorizontalScroller>
+ *   <WideTable />
+ * </HorizontalScroller>
+ * ```
+ */
 export function HorizontalScroller({ className, children, ...props }: frameProps) {
     const ref = useRef<HTMLDivElement>(null);
 

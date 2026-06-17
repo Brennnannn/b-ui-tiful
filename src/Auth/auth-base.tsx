@@ -12,24 +12,21 @@ interface AuthBaseProps {
 }
 
 /**
- * Renders the base layout for authentication pages.
- * Displays the application logo, a card container for authentication content,
- * and an optional error message below the card.
+ * Renders the shared layout shell for all authentication pages.
+ * Displays the app logo, a card containing children and optional title,
+ * navigation links for sign-in / sign-up / forgot-password, and an optional error message.
  *
- * @param {React.ReactNode} children - The authentication form or content to render inside the card
- * @param {string} [error] - Optional error message to display below the card
- *
- * @example
- * ```tsx
- * <AuthBase>
- *   <LoginForm />
- * </AuthBase>
- * ```
+ * @param {React.ReactNode} children - Form content rendered inside the card
+ * @param {string} [title] - Optional heading shown at the top of the card
+ * @param {string} [error] - Optional error message rendered below the card in error color
+ * @param {boolean} [forgotPassword=true] - Whether to render the forgot-password link
+ * @param {boolean} [signUp=true] - Whether to render the sign-up link
+ * @param {boolean} [signIn=true] - Whether to render the sign-in link
  *
  * @example
  * ```tsx
- * <AuthBase error="Invalid credentials">
- *   <LoginForm />
+ * <AuthBase title="Sign In" error={errorMsg} forgotPassword signUp={false}>
+ *   <MyForm />
  * </AuthBase>
  * ```
  */

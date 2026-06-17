@@ -22,23 +22,20 @@ interface ActivityDetails {
 }
 
 /**
- * ActivityCard component fetches and displays an activity's name, description, and color by ID.
+ * Fetches an activity's name, description, and color from Supabase by `id` and renders
+ * a colored card. Shows a skeleton while loading; renders nothing if the activity is not found.
+ * Styles the card border, text, and background tint from the activity's hex color.
  *
- * - Shows a skeleton loader while fetching.
- * - Renders nothing if the activity is not found.
- * - Provides the activity name, description, and color to children via render-prop.
- * - Styles the card using the activity's color for border, text, and a faded background.
- *
- * @param {ActivityCardProps} props - The props for ActivityCard.
- * @param {string} props.id - The activity ID to fetch from Supabase.
- * @param {React.ReactNode | Function} [props.children] - Optional children or render-prop function receiving { name, description, color }.
- * @param {string} [props.className] - Optional additional CSS classes.
- * @renderProp {string} name - Title of the activity supplied to render props.
- * @renderProp {string} [description] - Optional description supplied to render props.
- * @renderProp {string} color - Hex color string representing the activity accent.
+ * @param {string | null} id - UUID of the `activities` row; null triggers the skeleton state
+ * @param {React.ReactNode | ((vars: ActivityRenderVars) => React.ReactNode)} [children] - Static content or render-prop
+ * @param {string} [className] - Additional Tailwind classes on the card
+ * @renderProp {string} name - Activity title
+ * @renderProp {string} [description] - Activity description text
+ * @renderProp {string} color - Hex color string (e.g. `"#1565c0"`)
  *
  * @example
- * <ActivityCard id="activity-id">
+ * ```tsx
+ * <ActivityCard id="act-123">
  *   {({ name, description, color }) => (
  *     <div>
  *       <h3>{name}</h3>
@@ -46,6 +43,7 @@ interface ActivityDetails {
  *     </div>
  *   )}
  * </ActivityCard>
+ * ```
  */
 
 export function ActivityCard({ id, children, className, ...props }: ActivityCardProps) {

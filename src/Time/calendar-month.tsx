@@ -15,22 +15,21 @@ interface CalendarMonthProps {
 }
 
 /**
- * CalendarMonth component displays a month selector with previous/next controls.
+ * Renders a month navigator with previous/next chevron buttons and the current month label.
+ * Prev/next buttons are disabled when the adjacent month falls outside `minDate`/`maxDate`.
+ * `onMonthChange` always receives the first day of the new month.
  *
- * @component
- * @param {Object} props - The props for CalendarMonth.
- * @param {Date} props.date - The currently selected month (any date within the month).
- * @param {(date: Date) => void} [props.onMonthChange] - Callback when the month changes. Receives the new month (first day of month).
- * @param {Date} [props.minDate] - Earliest selectable month (any date within the month). Optional.
- * @param {Date} [props.maxDate] - Latest selectable month (any date within the month). Optional.
+ * @param {Date} date - The currently displayed month (any date within it)
+ * @param {(date: Date) => void} [onMonthChange] - Called with the first day of the new month when the user navigates
+ * @param {Date} [minDate] - Earliest navigable month (inclusive; any date within the month)
+ * @param {Date} [maxDate] - Latest navigable month (inclusive; any date within the month)
  *
  * @example
  * ```tsx
  * <CalendarMonth
- *   date={new Date()}
- *   onMonthChange={handleMonthChange}
+ *   date={currentMonth}
+ *   onMonthChange={setCurrentMonth}
  *   minDate={new Date(2020, 0, 1)}
- *   maxDate={new Date(2025, 11, 31)}
  * />
  * ```
  */

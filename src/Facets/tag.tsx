@@ -2,24 +2,19 @@ import { useEffect, useState } from 'react';
 import { useSupabase } from '../context/supabaseContext';
 
 /**
- * Tag component displays a styled tag given text and an optional color.
+ * Renders a rounded pill tag from explicit text and color props (no Supabase fetch).
+ * When `color` is a 7-character hex string, the background is set to the color at 12% opacity
+ * while the text uses the full color. Shows a loading-style skeleton when `text` is omitted.
  *
- * @component
- * @param {TagProps} props - The props for the Tag component.
- * @param {string} props.text - The text to display inside the tag.
- * @param {string} [props.color] - Optional hex color (e.g. #rrggbb) used for the tag background and text.
- * @param {React.ReactNode} [props.children] - Optional children to render after the tag text (e.g., icons).
+ * @param {string} [text] - Display text; omitting renders a skeleton placeholder
+ * @param {string | null} [color] - Hex color string (e.g. `"#e53935"`) for background tint and text
+ * @param {React.ReactNode} [children] - Optional content appended after the tag text (e.g. a remove icon)
  *
  * @example
  * ```tsx
- * <Tag text="Important" color="#ff0000">
- *   <IconComponent />
- * </Tag>
+ * <TagFull text="High Priority" color="#e53935" />
+ * <TagFull text="VIP" color="#1565c0"><X className="h-3 w-3" /></TagFull>
  * ```
- *
- * @remarks
- * - No longer fetches from the database; color and text must be provided by the caller.
- * - Renders a rounded, colored tag with optional children.
  */
 
 interface TagFullProps {
@@ -55,24 +50,17 @@ export function TagFull({ text, color, children }: TagFullProps) {
 
 
 /**
- * Tag component displays a styled tag fetched from Supabase by id, with optional children (e.g., icons).
+ * Fetches a tag's name and color from the `tag_templates` Supabase table by `id`
+ * and renders a colored pill badge. Shows a pulsing skeleton while loading.
  *
- * @component
- * @param {TagProps} props - The props for the Tag component.
- * @param {string} props.id - The id of the tag template to fetch from Supabase.
- * @param {React.ReactNode} [props.children] - Optional children to render after the tag name (e.g., icons).
+ * @param {string} id - UUID of the `tag_templates` row
+ * @param {React.ReactNode} [children] - Optional content appended after the tag name (e.g. a remove icon)
  *
  * @example
  * ```tsx
- * <Tag id="tag-id">
- *   <IconComponent />
- * </Tag>
+ * <Tag id="abc-123" />
+ * <Tag id="abc-123"><X className="h-3 w-3 cursor-pointer" onClick={remove} /></Tag>
  * ```
- *
- * @remarks
- * - Fetches tag name and color from Supabase using the provided id.
- * - Renders a rounded, colored tag with optional children.
- * - Shows a loading skeleton while fetching.
  */
 
 

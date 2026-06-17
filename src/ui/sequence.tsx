@@ -10,6 +10,23 @@ export interface SequenceProps {
     items: SequenceItem[];
 }
 
+/**
+ * Renders a horizontal breadcrumb-style sequence of linked items separated by chevron icons.
+ * Each item links to `item.link` when provided, or falls back to the title lowercased and trimmed.
+ *
+ * @param {SequenceItem[]} items - Ordered list of breadcrumb entries
+ *
+ * @example
+ * ```tsx
+ * <Sequence
+ *   items={[
+ *     { title: 'Admin', link: '/admin' },
+ *     { title: 'Clients', link: '/admin/clients' },
+ *     { title: 'Alice' },
+ *   ]}
+ * />
+ * ```
+ */
 export function Sequence({ items }: SequenceProps) {
     return (
         <div className="flex flex-row justify-between">

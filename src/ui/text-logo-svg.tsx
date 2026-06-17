@@ -1,10 +1,15 @@
 import { twMerge } from "tailwind-merge";
 
 /**
- * @param {string} [className] - Tailwind CSS classes for styling the SVG (color and sizing)
- * @description An SVG component that renders a text-based logo using vector paths.
+ * Renders the BEAR wordmark as an inline SVG. Color is driven by `fill-current`
+ * so set the text color via Tailwind `text-*` classes on the parent or directly.
+ *
+ * @param {string} [className] - Tailwind classes for color and sizing (e.g. `"w-40 text-primary"`)
+ *
  * @example
- * <TextLogoSVG className="w-12 h-12 text-blue-600" />
+ * ```tsx
+ * <TextLogoSVG className="w-40 text-primary" />
+ * ```
  */
 export function TextLogoSVG({ className, ...props }: React.SVGAttributes<SVGSVGElement>) {
   return (

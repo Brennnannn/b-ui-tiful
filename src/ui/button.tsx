@@ -16,16 +16,22 @@ const schemes: Record<ButtonScheme, string> = {
 };
 
 /**
- * A customizable button component with Tailwind schemes.
+ * Renders a styled button with three color scheme variants.
+ * Cursor and hover effects are only applied when the button is interactive
+ * (has an `onClick`, is a `type="submit"`, or is nested inside an anchor).
  *
- * @param {"default" | "primary" | "anti"} [scheme] - The color scheme for the button.
- * @param {string} [className] - Additional Tailwind classes to apply.
- * @param {function} [onClick] - Callback for button click.
- * @param {React.ReactNode} children - Button content.
- * @param {boolean} [disabled] - Whether the button is disabled.
+ * @param {"default" | "primary" | "anti"} [scheme="default"] - Color scheme: bordered neutral, filled primary, or filled error
+ * @param {string} [className] - Additional Tailwind classes merged onto the button
+ * @param {() => void} [onClick] - Click handler
+ * @param {React.ReactNode} children - Button content
+ * @param {boolean} [disabled] - Disables the button and dims it to 60% brightness
+ * @param {"button" | "submit" | "reset"} [type="button"] - HTML button type
  *
  * @example
- * <Button scheme="primary" onClick={() => alert('Clicked!')}>Submit</Button>
+ * ```tsx
+ * <Button scheme="primary" onClick={handleSave}>Save</Button>
+ * <Button scheme="anti" type="submit">Delete</Button>
+ * ```
  */
 
 export function Button({
@@ -65,8 +71,15 @@ export function Button({
 }
 
 /**
- * Button to create a new item of a given type.
- * @param {string} type - The type of item to create (e.g., "client", "note").
+ * Renders a primary-scheme button that navigates to the relative `"new"` route.
+ * Uses `useNavigate` — must be rendered inside a React Router context.
+ *
+ * @param {string} type - Label for the item type shown as "Create new {type}"
+ *
+ * @example
+ * ```tsx
+ * <CreateNewButton type="client" />
+ * ```
  */
 export function CreateNewButton({ type }: { type: string }) {
   const navigate = useNavigate();
@@ -79,7 +92,13 @@ export function CreateNewButton({ type }: { type: string }) {
 }
 
 /**
- * Button to go back to the search page.
+ * Renders a button that navigates back one step in history (`navigate(-1)`).
+ * Uses `useNavigate` — must be rendered inside a React Router context.
+ *
+ * @example
+ * ```tsx
+ * <BackToSearchButton />
+ * ```
  */
 export function BackToSearchButton() {
   const navigate = useNavigate();

@@ -7,6 +7,18 @@ interface ErrorPageProps {
     link: string;
 }
 
+/**
+ * Renders a centered error page with a message and a return button.
+ * Displays the error text inside a styled card with a home icon link back to `link`.
+ *
+ * @param {string} error - The error message to display
+ * @param {string} link - The URL path the return button navigates to
+ *
+ * @example
+ * ```tsx
+ * <ErrorPage error="Page not found" link="/" />
+ * ```
+ */
 export function ErrorPage({ error, link }: ErrorPageProps) {
     return (
         <div className="flex items-center justify-center w-full">

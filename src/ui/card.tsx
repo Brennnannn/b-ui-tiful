@@ -1,17 +1,17 @@
 import { twMerge } from "tailwind-merge";
 
 /**
- * Renders a customizable card component with optional border radius, additional class names, and children content.
+ * Renders a surface-colored card with a drop shadow and rounded corners.
+ * Accepts all standard `div` HTML attributes.
  *
- * @param {CardProps} props - The properties for the Card component.
- * @param {string} [props.className] - Additional CSS classes to apply to the card.
- * @param {React.ReactNode} props.children - The content to be displayed inside the card.
- * @returns {JSX.Element} The rendered card component.
+ * @param {string} [className] - Additional Tailwind classes merged onto the card
+ * @param {React.ReactNode} [children] - Content rendered inside the card
  *
  * @example
  * ```tsx
- * <Card className="my-4">
- *   <p>This is a card content.</p>
+ * <Card className="p-4 flex flex-col gap-2">
+ *   <h2>Title</h2>
+ *   <p>Body content</p>
  * </Card>
  * ```
  */

@@ -14,21 +14,22 @@ interface SearchResultsProps {
 
 
 /**
- * TableResults component renders a table with headers and children rows.
+ * Renders a scrollable table with sticky column headers and row children.
+ * Shows "No Results Found" when no children are provided.
+ * Pass `range` to apply client-side pagination slicing before rendering.
  *
- * @param {string[]} headers - Array of column titles.
- * @param {React.ReactNode} children - Table row elements (usually TableRow).
- * @param {number} [colSpan] - Optional, sets colspan for empty state.
- * @param {number[]} [range] - Optional [low, high] range for client-side pagination slicing.
- * @returns {JSX.Element} The rendered table.
+ * @param {string[]} headers - Column header labels (rendered as `<th>` elements)
+ * @param {React.ReactNode} children - Row elements, typically `TableRow`
+ * @param {number} [colSpan] - Override colspan on the empty-state cell (defaults to headers.length)
+ * @param {number[]} [range] - Inclusive `[low, high]` slice indices for client-side pagination
+ * @param {boolean} [overflow=true] - Whether the table wrapper scrolls; set false to clip with ellipsis
  *
- * Usage:
- * <TableResults headers={["Name", "Date of Birth"]} range={[0, 9]}>
- *   <TableRow>
- *     <span>John Doe</span>
- *     <span>01/01/1990</span>
- *   </TableRow>
+ * @example
+ * ```tsx
+ * <TableResults headers={["Name", "DOB"]} range={[0, 9]}>
+ *   <TableRow><span>Alice</span><span>1990-01-01</span></TableRow>
  * </TableResults>
+ * ```
  */
 
 export function TableResults({ headers, children, colSpan, range, overflow = true }: SearchResultsProps) {
@@ -83,18 +84,20 @@ interface TableRowProps {
 
 
 /**
- * TableRow component renders a table row with clickable behavior and styled cells.
+ * Renders a `<tr>` where each direct child is wrapped in a `<td>`.
+ * Adds pointer cursor and hover highlight when `onClick` is provided.
  *
- * @param {() => void} [onClick] - Optional callback for row click.
- * @param {React.ReactNode} children - Table cell contents.
- * @param {string} [className] - Optional additional CSS classes for cells.
- * @returns {JSX.Element} The rendered table row.
+ * @param {() => void} [onClick] - Row click handler; enables interactive styling
+ * @param {React.ReactNode} children - Cell content elements, one per column
+ * @param {string} [className] - Additional Tailwind classes merged onto each `<td>`
  *
- * Usage:
- * <TableRow onClick={() => navigate('/details')}>
- *   <span>John Doe</span>
- *   <span>01/01/1990</span>
+ * @example
+ * ```tsx
+ * <TableRow onClick={() => navigate(`/clients/${id}`)}>
+ *   <span>{client.name}</span>
+ *   <span>{client.dob}</span>
  * </TableRow>
+ * ```
  */
 
 export function TableRow({ onClick, children, className }: TableRowProps) {
@@ -132,14 +135,18 @@ interface PaginationProps {
 
 
 /**
- * SearchPagination component handles pagination for a dataset, controlling a [low, high] range state.
+ * Renders prev/next pagination controls for a `[low, high]` range state.
+ * Hidden when the total fits on a single page (`total <= 10` and on page 1).
+ * Page size is fixed at 10.
  *
- * @param {number} total - Total number of items.
- * @param {number[]} range - [low, high] array for current visible range.
- * @param {(range: number[]) => void} setRange - Function to update range.
- * @returns {JSX.Element | null} The rendered pagination controls or null if not needed.
+ * @param {number} total - Total number of items across all pages
+ * @param {number[]} range - Current inclusive `[low, high]` indices
+ * @param {(range: number[]) => void} setRange - Updates the active range
  *
- * Usage: Only visible if total > 10. Page size is fixed at 10.
+ * @example
+ * ```tsx
+ * <SearchPagination total={resultsLength} range={range} setRange={setRange} />
+ * ```
  */
 
 export function SearchPagination({ total, range, setRange }: PaginationProps) {

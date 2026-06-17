@@ -9,20 +9,17 @@ interface CalendarDayProps {
 }
 
 /**
- * CalendarDay component displays a 7-column grid for the days of a given month, offsetting the start day.
- * Each child is assigned to a calendar cell in order. Extra days have no children.
+ * Renders a 7-column monthly grid, offsetting the first cell to the correct weekday.
+ * Children are distributed one-per-day in order; days with no child render as empty cells.
+ * Adapts cell height between mobile and larger screens via `screenSizeCtx`.
  *
- * @component
- * @param {Object} props - The props for CalendarDay.
- * @param {Date} props.date - The month to display (any date within the month).
- * @param {React.ReactNode[]} [props.children] - Elements to assign to each day cell, in order.
+ * @param {Date} date - Any date within the month to display
+ * @param {React.ReactNode} [children] - One element per day; index 0 maps to the 1st of the month
  *
  * @example
  * ```tsx
  * <CalendarDay date={new Date(2025, 6, 1)}>
- *   <EventCard />
- *   <EventCard />
- *   ...
+ *   {dayComponents}
  * </CalendarDay>
  * ```
  */

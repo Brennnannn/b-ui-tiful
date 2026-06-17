@@ -13,13 +13,15 @@ interface formShape {
 }
 
 /**
- * Renders a form for users to request a password reset.
- * Allows users to enter their email address to receive a password recovery link.
- * Upon successful submission, sends a reset email and redirects to sign-in page.
+ * Renders a form for requesting a password reset email via Supabase.
+ * Redirects to "/sign-in" on success; shows an inline error for invalid emails.
+ *
+ * @param {boolean} [signIn=false] - Whether to show the sign-in link
+ * @param {boolean} [signUp=true] - Whether to show the sign-up link
  *
  * @example
  * ```tsx
- * <ForgotPassword />
+ * <ForgotPassword signIn={false} signUp />
  * ```
  */
 export function ForgotPassword({ signIn = false, signUp = true }: authPageProps) {

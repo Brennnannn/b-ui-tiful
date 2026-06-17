@@ -14,13 +14,15 @@ interface formShape {
 }
 
 /**
- * Renders the main sign-in form for user authentication.
- * Allows users to enter their email and password to sign into the application.
- * Handles authentication via Supabase and redirects on successful login.
+ * Renders a sign-in form that authenticates users via Supabase.
+ * Redirects to "/" on success and shows an inline error on failed credentials.
+ *
+ * @param {boolean} [forgotPassword=true] - Whether to show the forgot-password link
+ * @param {boolean} [signUp=true] - Whether to show the sign-up link
  *
  * @example
  * ```tsx
- * <SignIn />
+ * <SignIn forgotPassword signUp />
  * ```
  */
 export function SignIn({ forgotPassword = true, signUp = true }: authPageProps) {

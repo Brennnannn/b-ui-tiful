@@ -17,13 +17,15 @@ interface formShape {
 }
 
 /**
- * Renders a form for users to reset their password.
- * Allows users to enter and confirm a new password after clicking a password reset link.
- * Validates password matching and updates the user's password via Supabase auth.
+ * Renders a form for setting a new password after following a reset link.
+ * Validates that both entries match before calling Supabase to update the password.
+ * Redirects to "/" on success; surfaces any Supabase error inline.
+ *
+ * @param {validator[]} requirements - Additional validation rules applied to the new password (e.g. `minLength(8)`)
  *
  * @example
  * ```tsx
- * <ResetPassword />
+ * <ResetPassword requirements={[minLength(8)]} />
  * ```
  */
 export function ResetPassword({ requirements }: ResetPasswordProps) {

@@ -16,29 +16,26 @@ const sizeMap = {
 };
 
 /**
- * ProfilePicture component displays a user's profile image with optional editing capabilities.
+ * Displays a user's profile picture with optional click-to-upload editing.
+ * If `imageUrl` is a Supabase storage path (not a data URI), generates a signed URL with a 1-hour expiry.
+ * When not readonly, clicking opens a file picker; the selected image is automatically
+ * center-cropped to a square and resized to a maximum of 720×720 px before calling `setImageUrl`.
+ * Falls back to a `UserRound` icon when no image is available.
  *
- * @component
- * @param {ProfilePictureProps} props - The props for the ProfilePicture component.
- * @param {string | null | undefined} props.imageUrl - The URL of the profile image to display.
- * @param {(url: string) => void} [props.setImageUrl] - Optional callback to update the profile image URL after selection and processing.
- * @param {boolean} [props.readonly=true] - If true, disables image upload functionality and makes the component non-interactive.
- * @param {'sm' | 'md' | 'lg'} [props.size='md'] - The size of the profile picture (small, medium, or large).
+ * @param {string | null | undefined} imageUrl - A Supabase storage path, a data URI, or null/undefined for the default icon
+ * @param {(url: string) => void} [setImageUrl] - Callback invoked with the cropped data URI after the user selects a file
+ * @param {boolean} [readonly=true] - Disables the file picker when true
+ * @param {"sm" | "md" | "lg"} [size="md"] - Avatar size: sm ≈ 24–40 px, md ≈ 48–64 px, lg ≈ 96–120 px
  *
  * @example
  * ```tsx
  * <ProfilePicture
- *   imageUrl={user.profileImage}
- *   setImageUrl={handleImageUpdate}
+ *   imageUrl={profile.picture_path}
+ *   setImageUrl={setCroppedDataUrl}
  *   readonly={false}
  *   size="lg"
  * />
  * ```
- *
- * @remarks
- * - Allows users to upload a new image if `readonly` is false.
- * - Uploaded images are cropped to a square and resized to a maximum of 720x720 pixels.
- * - Displays a default icon if no image is provided.
  */
 
 export function ProfilePicture({

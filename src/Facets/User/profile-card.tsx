@@ -17,38 +17,32 @@ type ProfileCardFullProps = {
 };
 
 /**
- * ProfileCardAdmin displays a staff or user's profile in a styled card for admin views.
+ * Renders a profile card from explicit data props (no Supabase fetch).
+ * Shows a `ProfilePicture`, the user's full name, and either their tags or role.
+ * The card width adapts between mobile (full-width with header bump) and desktop (`w-[26rem]`).
  *
- * @component
- * @param {ProfileCardFullProps} props - The props for the ProfileCardAdmin component.
- * @param {string} props.firstName - The first name of the profile.
- * @param {string} props.lastName - The last name of the profile.
- * @param {File | string | null} [props.profileImage] - Local image file for preview before upload, or a remote URL.
- * @param {(file: File | string | null) => void} [props.setProfileImage] - Callback to set image (file or url).
- * @param {string[]} props.tags - Array of tag IDs associated with the profile.
- * @param {boolean} [props.showTags] - If true, displays associated tags. Defaults to false.
- * @param {boolean} [props.imageReadOnly] - If true, the profile image is read-only. Defaults to true.
- * @param {string} [props.role] - The role of the staff (e.g. 'staff', 'admin', 'both').
+ * @param {string} firstName - First name of the profile
+ * @param {string} lastName - Last name of the profile
+ * @param {File | string | null} [profileImage] - Local `File` for a pre-upload preview, or a remote path/URL
+ * @param {(file: File | string | null) => void} [setProfileImage] - Callback when the user selects a new image
+ * @param {string[]} [tags] - Array of tag IDs to display when `showTags` is true
+ * @param {boolean} [showTags=false] - Whether to render the tags row instead of the role label
+ * @param {boolean} [imageReadOnly=false] - Disables image upload when true
+ * @param {string} [role] - Role label shown when `showTags` is false (e.g. `"staff"`, `"admin"`, `"both"`)
  *
  * @example
  * ```tsx
- * <ProfileCardAdmin
+ * <ProfileCardFull
  *   firstName="Jane"
  *   lastName="Doe"
- *   profilePictureUrl={url}
  *   profileImage={localFile}
- *   setProfileImage={setLocalFile}
- *   tags={["tag1", "tag2"]}
- *   showTags={true}
+ *   setProfileImage={setFile}
+ *   tags={["tag1"]}
+ *   showTags
  *   imageReadOnly={false}
  *   role="admin"
  * />
  * ```
- *
- * @remarks
- * - Displays either a remote profile picture or a local preview if provided.
- * - Allows image selection if not read-only.
- * - Shows tags or role depending on props.
  */
 
 export function ProfileCardFull({
@@ -120,24 +114,17 @@ type ProfileCardProps = {
 };
 
 /**
- * ProfileCard component displays a user's or staff's profile information in a styled card.
+ * Fetches a profile by `id` from Supabase (tries `client_profiles` first, then `staff_profiles`)
+ * and renders a `ProfileCardFull`. Shows an animated skeleton while loading or when `id` is absent.
  *
- * @component
- * @param {ProfileCardProps} props - The props for the ProfileCard component.
- * @param {string} [props.id] - The id of the client or staff profile to fetch from Supabase. If not provided, shows a loading skeleton.
- * @param {boolean} [props.showTags] - If true and the profile is a client, displays associated tags. Defaults to false.
- * @param {boolean} [props.imageReadOnly] - If true, the profile image is read-only. Defaults to true.
+ * @param {string} [id] - The client or staff profile UUID; omit to render a loading skeleton
+ * @param {boolean} [showTags=false] - Whether to display associated client tags (ignored for staff)
+ * @param {boolean} [imageReadOnly=true] - Disables image upload when true
  *
  * @example
  * ```tsx
- * <ProfileCard id="profile-id" showTags={true} imageReadOnly={false} />
+ * <ProfileCard id={userId} showTags imageReadOnly={false} />
  * ```
- *
- * @remarks
- * - Fetches profile data (client or staff) from Supabase using the provided id.
- * - For clients, can display tags if showTags is true.
- * - Uses the ProfilePicture and Tag components for display.
- * - Shows a loading skeleton while fetching or when id is not provided.
  */
 
 export function ProfileCard({ id, showTags = false, imageReadOnly = true }: ProfileCardProps) {

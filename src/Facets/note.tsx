@@ -14,24 +14,28 @@ interface NoteFullProps {
 }
 
 /**
- * @param {string} title - The title of the note
- * @param {boolean} isClientVisible - Whether the note is visible to the client
- * @param {boolean} isRequired - Whether the note is required
- * @param {boolean} showStatus - Whether to show the status indicators
- * @param {boolean} readonly - Whether the note is read-only
- * @param {string} content - The content of the note
- * @param {(content: string) => void} updateContent - Function to update the note content
- * @description A component that renders a full note with title, content textarea, and status indicators for visibility and requirement.
+ * Renders a note card with a title, textarea for content, and optional visibility/required status icons.
+ * When `readonly` is true the textarea is non-editable and styled with a muted background.
+ *
+ * @param {string} title - Heading shown at the top of the card
+ * @param {boolean} isClientVisible - Controls the eye/eye-off status icon when `showStatus` is true
+ * @param {boolean} isRequired - Controls the lock/unlock status icon when `showStatus` is true
+ * @param {boolean} showStatus - Whether to render the visibility and required status icons
+ * @param {boolean} [readonly] - When true, disables textarea editing
+ * @param {string} content - Current note text
+ * @param {(content: string) => void} updateContent - Called on each textarea change with the new text
+ *
  * @example
+ * ```tsx
  * <NoteFull
- *   title="Client Note"
+ *   title="Session Notes"
  *   isClientVisible={true}
  *   isRequired={false}
- *   showStatus={true}
- *   readonly={false}
- *   content="This is a note"
- *   updateContent={(newContent) => setContent(newContent)}
+ *   showStatus
+ *   content={notes}
+ *   updateContent={setNotes}
  * />
+ * ```
  */
 export function NoteFull({
     title,
@@ -75,19 +79,22 @@ interface NoteProps {
 }
 
 /**
- * @param {string} [id] - The ID of the existing note
- * @param {string} [templateID] - The ID of the note template
- * @param {boolean} [readonly=false] - Whether the note is read-only
- * @param {boolean} [showStatus=false] - Whether to show the status indicators
- * @param {string} content - The content of the note
- * @param {(content: string) => void} updateContent - Function to update the note content
- * @description A component that fetches a note template from Supabase and renders the note using NoteFull. If an ID is provided, it loads the existing note content.
+ * Fetches a note template (and optionally an existing note's content) from Supabase,
+ * then renders a `NoteFull`. Shows a skeleton while loading.
+ * Either `id` (existing note) or `templateID` must be supplied; providing neither renders nothing.
+ *
+ * @param {string} [id] - ID of an existing `client_notes` row; pre-fills content and resolves the template
+ * @param {string} [templateID] - ID of a `note_templates` row used when creating a new note
+ * @param {boolean} [readonly=false] - Passed through to `NoteFull` to disable editing
+ * @param {boolean} [showStatus=false] - Whether to render visibility/required status icons
+ * @param {string} content - Controlled note text
+ * @param {(content: string) => void} updateContent - Called with the new text on change (or pre-fill from Supabase)
+ *
  * @example
- * <Note
- *   templateID="template-123"
- *   content=""
- *   updateContent={(newContent) => setContent(newContent)}
- * />
+ * ```tsx
+ * <Note templateID="template-123" content={text} updateContent={setText} />
+ * <Note id="note-456" content={text} updateContent={setText} readonly showStatus />
+ * ```
  */
 export function Note({
     id,

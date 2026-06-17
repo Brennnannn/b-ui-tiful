@@ -19,24 +19,27 @@ type EventRow = {
 }
 
 /**
- * @param {EventCardProps} props - Component props.
- * @param {string | null} props.id - Identifier of the event to fetch from Supabase; when omitted the component renders a loading skeleton.
- * @param {string} [props.className] - Optional Tailwind classes appended to the card wrapper.
- * @param {React.ReactNode | ((renderProps: { name: string; description?: string; color: string; start?: string; finish?: string }) => React.ReactNode)} [props.children] - Static content or a render prop allowing custom output.
- * @renderProp {string} name - Title of the linked schedule item.
- * @renderProp {string} [description] - Optional summary text supplied by the schedule item.
- * @renderProp {string} color - Color identifier associated with the schedule item.
- * @renderProp {string} [start] - ISO8601 start time derived from the event row or schedule item.
- * @renderProp {string} [finish] - ISO8601 finish time derived from the event row or schedule item.
- * @renderProp {boolean} is_graded - Whether the event period is graded.
- * @description Fetches an event by `id`, merges its timing data with the linked schedule item, and renders either custom children or a default summary card.
+ * Fetches an event row from Supabase by `id`, merges its timing with the linked activity
+ * via `ActivityCard`, and renders either custom children or a default name + time summary.
+ * Shows a skeleton while loading; shows nothing when the event is not found.
+ *
+ * @param {string | null} id - UUID of the `events` row; null triggers the skeleton state
+ * @param {string} [className] - Additional Tailwind classes on the card wrapper
+ * @param {React.ReactNode | ((vars: { name: string; description?: string; color: string; start?: string; finish?: string; is_graded: boolean }) => React.ReactNode)} [children] - Static content or render-prop
+ * @renderProp {string} name - Activity name linked to the event
+ * @renderProp {string} [description] - Activity description
+ * @renderProp {string} color - Activity hex color
+ * @renderProp {string} [start] - ISO 8601 start timestamp from the event row
+ * @renderProp {string} [finish] - ISO 8601 finish timestamp from the event row
+ * @renderProp {boolean} is_graded - Whether this event period is graded
+ *
  * @example
  * ```tsx
- * <EventCard id="42a4ef58-0f48-4bb2-9f0f-3c76c956e7df" className="p-4">
+ * <EventCard id={eventId} className="p-4">
  *   {({ name, start, finish }) => (
  *     <div>
- *       <h3 className="font-semibold">{name}</h3>
- *       <p>{start && finish ? `${start} → ${finish}` : 'TBD'}</p>
+ *       <h3>{name}</h3>
+ *       <p>{start} → {finish}</p>
  *     </div>
  *   )}
  * </EventCard>

@@ -24,29 +24,31 @@ interface ScheduleItemData {
 }
 
 /**
- * ScheduleItemCard component fetches a schedule item's start, finish, and activity_id by ID.
+ * Fetches a schedule item's `start`, `finish`, and `activity_id` from Supabase by `id`,
+ * then delegates to `ActivityCard` for activity data and card styling.
+ * Provides merged schedule + activity data to children via render-prop.
+ * Shows a skeleton while loading; renders nothing if the item is not found.
  *
- * - Shows a skeleton loader while fetching.
- * - Renders nothing if the schedule item is not found.
- * - Delegates to ActivityCard for activity data and styling.
- * - Provides the merged schedule item and activity data to children via render-prop.
- * - Exposes: { name, description, color, start, finish }
- *
- * @param {ScheduleItemCardProps} props - The props for ScheduleItemCard.
- * @param {string} props.id - The schedule item ID to fetch from Supabase.
- * @param {React.ReactNode | Function} [props.children] - Optional children or render-prop function receiving { name, description, color, start, finish }.
- * @param {string} [props.className] - Optional additional CSS classes.
+ * @param {string | null} id - UUID of the `schedule_items` row; null triggers the skeleton state
+ * @param {React.ReactNode | ((vars: ScheduleItemRenderVars) => React.ReactNode)} [children] - Static content or render-prop
+ * @param {string} [className] - Additional Tailwind classes passed through to `ActivityCard`
+ * @renderProp {string} name - Activity name for this schedule item
+ * @renderProp {string} [description] - Activity description
+ * @renderProp {string} color - Activity hex color
+ * @renderProp {string} start - ISO 8601 start time of the schedule item
+ * @renderProp {string} finish - ISO 8601 finish time of the schedule item
  *
  * @example
- * <ScheduleItemCard id="item-id">
- *   {({ name, description, color, start, finish }) => (
+ * ```tsx
+ * <ScheduleItemCard id={itemId}>
+ *   {({ name, start, finish }) => (
  *     <div>
  *       <h3>{name}</h3>
- *       <p>{description}</p>
- *       <span>{start} - {finish}</span>
+ *       <span>{start} – {finish}</span>
  *     </div>
  *   )}
  * </ScheduleItemCard>
+ * ```
  */
 
 export function ScheduleItemCard({ id, children, className }: ScheduleItemCardProps) {

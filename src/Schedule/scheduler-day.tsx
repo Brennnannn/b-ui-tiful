@@ -28,20 +28,33 @@ interface DaySchedulesProps {
 }
 
 /**
- * @param {number | null} day - The day of the week (0-6) for weekday assignments, or null for date-specific.
- * @param {Date | null} date - The specific date for date assignments, or null for weekday.
- * @param {Date} currentMonth - The current month being displayed in the calendar.
- * @param {Map<number, Partial<ScheduleAssignment>[]>} scheduleForm - The map of schedule assignments.
- * @param {(assignments: Map<number, Partial<ScheduleAssignment>[]>) => void} scheduleDispatch - Function to update the schedule assignments.
- * @param {Partial<ScheduleAssignment> | null} selectedSchedule - The currently selected schedule to assign.
- * @param {('client' | 'tag')} entityType - Whether scheduling for a client or tag.
- * @param {string} entityId - The ID of the client or tag.
- * @description DaySchedules is a React functional component that renders schedule assignments for a specific day or date.
- * It displays existing assignments and allows adding new ones by clicking when a schedule is selected.
- * Assignments can be removed individually.
+ * Renders the assignment list for a single calendar cell (one weekday column or one date cell).
+ * Clicking the cell (when a schedule is selected) adds a new assignment.
+ * Each assignment can be removed individually via the inline × button.
+ * Tag-derived assignments on a client calendar are shown read-only (no remove button).
+ *
+ * @param {number | null} day - Weekday index (0 = Sun … 6 = Sat) for recurring assignments, or null for date-specific
+ * @param {Date | null} date - Specific calendar date for date assignments, or null for weekday mode
+ * @param {Date} currentMonth - The month currently visible in the calendar (used to key the schedule map)
+ * @param {Map<number, Partial<ScheduleAssignment>[]>} scheduleForm - Map keyed by month identifier (-1 = weekdays)
+ * @param {(assignments: Map<number, Partial<ScheduleAssignment>[]>) => void} scheduleDispatch - Updates the schedule map in parent state
+ * @param {Partial<ScheduleAssignment> | null} selectedSchedule - The schedule to assign on next cell click; null disables click
+ * @param {"client" | "tag"} entityType - Whether assignments belong to a client or tag
+ * @param {string} entityId - UUID of the client or tag being scheduled
+ *
  * @example
- * // Used in SchedulerForm for each calendar day/weekday
- * <DaySchedules day={0} date={null} currentMonth={new Date()} scheduleForm={form} scheduleDispatch={dispatch} selectedSchedule={selected} entityType="client" entityId="123" />
+ * ```tsx
+ * <DaySchedules
+ *   day={1}
+ *   date={null}
+ *   currentMonth={currentMonth}
+ *   scheduleForm={form}
+ *   scheduleDispatch={dispatch}
+ *   selectedSchedule={selected}
+ *   entityType="client"
+ *   entityId={clientId}
+ * />
+ * ```
  */
 export const DaySchedules = ({
     day,

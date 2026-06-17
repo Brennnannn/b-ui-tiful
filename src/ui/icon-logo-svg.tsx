@@ -1,10 +1,15 @@
 import { twMerge } from "tailwind-merge";
 
 /**
- * @param {string} [className] - Tailwind CSS classes for styling the SVG (color and sizing)
- * @description An SVG component that renders an icon-based logo using vector paths.
+ * Renders the BEAR icon mark as an inline SVG. Color is driven by `fill-current`
+ * so set the icon color via Tailwind `text-*` classes on the parent or directly.
+ *
+ * @param {string} [className] - Tailwind classes for color and sizing (e.g. `"w-10 h-10 text-primary"`)
+ *
  * @example
- * <IconLogoSVG className="w-12 h-12 text-blue-600" />
+ * ```tsx
+ * <IconLogoSVG className="w-12 h-12 text-primary" />
+ * ```
  */
 export function IconLogoSVG({ className, ...props }: React.SVGAttributes<SVGSVGElement>) {
     return (

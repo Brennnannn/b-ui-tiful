@@ -17,17 +17,34 @@ interface UniversalSearchProps {
 }
 
 /**
- * UniversalSearch component provides a search interface with results and pagination.
+ * Composable search page layout combining a `SearchHeader`, `TableResults`, pagination,
+ * and an optional `Outlet` for nested routes. The search panel is hidden when an `id`
+ * param is active and `isOutlet` is true, letting the outlet fill the space.
  *
- * @param {string} searchTitle - The title displayed for the search section.
- * @param {string[]} tableHeaders - The headers for the results table.
- * @param {(query: string) => Promise<void>} handleSearch - Function to handle search queries.
- * @param {number} pageLength - Optional how long each page sould be.
- * @param {number} resultsLength - The total number of results found.
- * @param {boolean} [isManager=true] - Changes from basic search to manager search.
- * @param {boolean} [isOutlet=true] - Whether to render an outlet for nested routes.
- * @param {React.ReactNode} [children] - Optional children to render inside the results table.
- * @returns {JSX.Element} The rendered search UI.
+ * @param {string} searchTitle - Used in the search input placeholder and the "Create new" button label
+ * @param {string[]} tableHeaders - Column headers passed to `TableResults`
+ * @param {(query: string) => Promise<void>} handleSearch - Called with the current query on search
+ * @param {number} [pageLength=10] - Number of rows per page for pagination
+ * @param {number} resultsLength - Total result count; drives `SearchPagination`
+ * @param {boolean} [isManager=true] - When true, shows the `CreateNewButton`
+ * @param {boolean} [isOutlet=true] - When true, renders `<Outlet />` and hides the search panel while a child route is active
+ * @param {React.ReactNode} [children] - Result row elements passed to `TableResults`
+ *
+ * @example
+ * ```tsx
+ * <UniversalSearch
+ *   searchTitle="clients"
+ *   tableHeaders={["Name", "DOB"]}
+ *   handleSearch={handleSearch}
+ *   resultsLength={clients.length}
+ * >
+ *   {clients.map(c => (
+ *     <TableRow key={c.id} onClick={() => navigate(c.id)}>
+ *       <span>{c.name}</span><span>{c.dob}</span>
+ *     </TableRow>
+ *   ))}
+ * </UniversalSearch>
+ * ```
  */
 
 export function UniversalSearch({

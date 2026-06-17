@@ -50,6 +50,28 @@ interface FormWrapperProps<TForm extends Record<string, any>> {
     onSubmit?: (form: TForm) => void;
 }
 
+/**
+ * Manages form state for a typed form object and exposes two contexts:
+ * - `FormContext` (per-field binding used by `FormField`)
+ * - `FormFullContext` (full form access used by `FormArray` and custom consumers)
+ *
+ * Runs all registered field validators on submit and blocks the `onSubmit` callback if any fail.
+ * Resets form state and clears errors when `initial` reference changes.
+ *
+ * @param {TForm} initial - Initial form values; must be a stable reference to avoid reset loops
+ * @param {React.ReactNode} children - Form field components (`FormField`, `FormArray`, etc.)
+ * @param {string} [className] - Class applied to the underlying `<form>` element
+ * @param {(form: TForm) => void} [onSubmit] - Callback invoked with the validated form; not called on validation failure
+ *
+ * @example
+ * ```tsx
+ * <FormWrapper initial={{ name: '', email: '' }} onSubmit={handleSave}>
+ *   <FormField fieldName="name" label="Name" validation={required} />
+ *   <FormField fieldName="email" label="Email" type="email" validation={email} />
+ *   <Button type="submit">Save</Button>
+ * </FormWrapper>
+ * ```
+ */
 export function FormWrapper<TForm extends Record<string, any>>({ initial, children, className, onSubmit }: FormWrapperProps<TForm>) {
 
     type FieldError = {  //Error payload, keyed by field in reducer action

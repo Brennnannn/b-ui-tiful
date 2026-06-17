@@ -14,6 +14,25 @@ interface FormFieldProps<TForm extends Record<string, any> = Record<string, any>
     validation?: (value: inputValue) => string[] | undefined;
 }
 
+/**
+ * A controlled input field that syncs with `FormWrapper` state.
+ * Supports text, password, email, and textarea (via `type="textarea"`).
+ * Runs validation after the field is first touched and on every subsequent change.
+ * Renders a label with a required indicator (`*`) when a validation function is provided.
+ *
+ * @param {FieldPath<TForm>} fieldName - Dot-path key on the form state to bind to
+ * @param {string} [label] - Display label; auto-derived from camelCase fieldName if omitted
+ * @param {string} [info] - Tooltip text shown as an info icon next to the label
+ * @param {(value: inputValue) => string[] | undefined} [validation] - Validation function; return error strings or undefined
+ * @param {string} [type] - Input type; use `"textarea"` to render a `<textarea>` instead
+ * @param {string} [className] - Additional classes merged onto the input element
+ *
+ * @example
+ * ```tsx
+ * <FormField fieldName="email" label="Email" type="email" validation={email} />
+ * <FormField fieldName="notes" label="Notes" type="textarea" />
+ * ```
+ */
 export function FormField<TForm extends Record<string, any> = Record<string, any>>({ fieldName, label, validation, info: info, ...inputProps }: FormFieldProps<TForm>) {
     const [touched, setTouched] = useState(false);
     const fieldContext = useContext(FormContext);
@@ -110,6 +129,17 @@ function ErrorHandler({ messages }: ErrorHandlerProps) {
     )
 }
 
+/**
+ * A `FormField` pre-configured with `label="Title"` and `required` validation.
+ * Accepts all other `FormField` props; `label` and `validation` are fixed.
+ *
+ * @param {FieldPath<TForm>} fieldName - Dot-path key on the form state for the title field
+ *
+ * @example
+ * ```tsx
+ * <TitleField fieldName="title" />
+ * ```
+ */
 export function TitleField<TForm extends Record<string, any> = Record<string, any>>({ ...props }: FormFieldProps<TForm>) {
 
     return (

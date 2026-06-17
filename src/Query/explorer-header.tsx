@@ -12,6 +12,16 @@ interface ExplorerProps<TMeta = unknown> {
     setPath: (item: PathItem<TMeta>) => void;
 }
 
+/**
+ * Walks the `parent` chain of `item` and returns an ordered array from root to `item`.
+ *
+ * @param {PathItem<TMeta>} item - The current leaf node in the path tree
+ *
+ * @example
+ * ```ts
+ * tracePath(deepItem); // [root, child, deepItem]
+ * ```
+ */
 export function tracePath<TMeta>(item: PathItem<TMeta>): PathItem<TMeta>[] {
     if (item.parent) {
         return [...tracePath(item.parent), item]
@@ -20,6 +30,19 @@ export function tracePath<TMeta>(item: PathItem<TMeta>): PathItem<TMeta>[] {
     }
 }
 
+/**
+ * Renders a breadcrumb path bar for tree navigation.
+ * Displays a home icon for the root node and clickable path segments for each ancestor.
+ * Shows "No path selected" when the current node is the root (no parent).
+ *
+ * @param {PathItem<TMeta>} path - The currently active node in the path tree
+ * @param {(item: PathItem<TMeta>) => void} setPath - Called when the user clicks a breadcrumb segment
+ *
+ * @example
+ * ```tsx
+ * <ExplorerHeader path={currentNode} setPath={setCurrentNode} />
+ * ```
+ */
 export function ExplorerHeader<TMeta = unknown>({
     path,
     setPath

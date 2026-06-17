@@ -11,22 +11,26 @@ interface SearchHeaderProps {
 }
 
 /**
- * SearchHeader component renders a search input and button for filtering data tables.
+ * Renders a search input with a search button. Fires `onSearch` on mount (initial load),
+ * on Enter keydown, and on button click. The button is disabled during loading
+ * or when the query is shorter than `minLength`.
  *
- * @param {string} searchQuery - Current search string.
- * @param {(value: string) => void} setSearchQuery - Function to update search string.
- * @param {string} title - Title for the search context (used in placeholder).
- * @param {() => Promise<void>} onSearch - Async function to execute search.
- * @param {number} [minLength=2] - Minimum length required for search query.
- * @returns {JSX.Element} The rendered search header.
+ * @param {string} searchQuery - Controlled search input value
+ * @param {(value: string) => void} setSearchQuery - Updates the controlled search value
+ * @param {string} title - Used in the input placeholder as `"Search {title}..."`
+ * @param {() => Promise<void>} onSearch - Async search handler; called after the debounce/guard
+ * @param {number} [minLength=0] - Minimum query length before search is allowed
  *
- * Usage:
+ * @example
+ * ```tsx
  * <SearchHeader
- *   searchQuery={searchQuery}
- *   setSearchQuery={setSearchQuery}
- *   title="Client"
+ *   searchQuery={query}
+ *   setSearchQuery={setQuery}
+ *   title="Clients"
  *   onSearch={handleSearch}
+ *   minLength={2}
  * />
+ * ```
  */
 
 export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0 }: SearchHeaderProps) {

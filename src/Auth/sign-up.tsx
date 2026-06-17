@@ -19,19 +19,23 @@ export interface signUpFormShape {
 }
 
 /**
- * Renders the main sign-up form for user authentication.
- * Allows users to enter their email and password to create an account.
- * Handles authentication via Supabase and redirects on successful registration.
+ * Renders a registration form collecting first name, last name, email,
+ * password, and password confirmation. Validates all fields before calling `handleSignUp`.
+ * Wraps fields in a `FormWrapper` so validation state is shared across all inputs.
+ *
+ * @param {(form: signUpFormShape) => Promise<void>} [handleSignUp] - Async callback invoked with the validated form on submit
+ * @param {boolean} [forgotPassword=true] - Whether to show the forgot-password link
+ * @param {boolean} [signIn=true] - Whether to show the sign-in link
  *
  * @example
  * ```tsx
- * <SignUp />
+ * <SignUp handleSignUp={async (form) => { await createUser(form); }} />
  * ```
  */
 export function SignUp({ handleSignUp, forgotPassword = true, signIn = true }: SignUpProps) {
 
 
-    let form: signUpFormShape = {
+    const form: signUpFormShape = {
         firstName: '',
         lastName: '',
         email: '',

@@ -5,22 +5,15 @@ interface CalendarWeekProps {
 }
 
 /**
- * CalendarWeek component displays the days of the week and distributes the first 7 children into each day slot.
+ * Renders a 7-column weekly header row (Sun–Sat) with one child slot per day.
+ * Only the first 7 children are used; additional children are ignored.
  *
- * @component
- * @param {Object} props - The props for CalendarWeek.
- * @param {React.ReactNode[]} props.children - The elements to display in each day slot (first 7 used).
+ * @param {React.ReactNode} [children] - Up to 7 elements, one per day column (Sun → Sat)
  *
  * @example
  * ```tsx
  * <CalendarWeek>
- *   <EventCard />
- *   <EventCard />
- *   <EventCard />
- *   <EventCard />
- *   <EventCard />
- *   <EventCard />
- *   <EventCard />
+ *   {weekDayComponents}
  * </CalendarWeek>
  * ```
  */

@@ -16,16 +16,27 @@ interface SchedulerFormProps {
 }
 
 /**
- * @description SchedulerForm is a React functional component that manages scheduling for clients or tags.
- * It provides a search interface for schedules and a calendar view to assign schedules to specific weekdays or dates.
- * The component loads existing assignments for edit mode and allows adding/removing schedule assignments.
- * @param {('client' | 'tag')} entityType - Whether scheduling for a client or tag
- * @param {string} [entityId] - Optional entity ID (defaults to route param 'id')
- * @param {Map<number, Partial<ScheduleAssignment>[]>} scheduleForm - The schedule assignments map
- * @param {function} scheduleDispatch - Function to update schedule assignments
+ * Renders a full scheduling interface: a schedule search panel on the left and
+ * a month navigator + weekly header + monthly day grid on the right.
+ * Loads existing assignments from Supabase on mount and on month change.
+ * For client entities, also loads tag-derived assignments when `clientTags` is provided.
+ * Click a day cell while a schedule is selected to assign it; use `DaySchedules` remove buttons to unassign.
+ *
+ * @param {"client" | "tag"} entityType - Whether assignments belong to a client or a tag
+ * @param {string} [entityId] - Entity UUID; falls back to the `id` route param when omitted
+ * @param {Map<number, Partial<ScheduleAssignment>[]>} scheduleForm - Controlled assignment map (-1 = weekdays, other keys = month identifiers)
+ * @param {(assignments: Map<number, Partial<ScheduleAssignment>[]>) => void} scheduleDispatch - Updates the assignment map in parent state
+ * @param {string[]} [clientTags] - Tag IDs whose assignments should be shown read-only on a client calendar
+ *
  * @example
- * // Used within the client or tag form page to handle scheduling assignments
- * <SchedulerForm entityType="client" scheduleForm={form.assignments} scheduleDispatch={dispatch} />
+ * ```tsx
+ * <SchedulerForm
+ *   entityType="client"
+ *   scheduleForm={form.assignments}
+ *   scheduleDispatch={setAssignments}
+ *   clientTags={profile.tagIds}
+ * />
+ * ```
  */
 export function SchedulerForm({ entityType, entityId: propEntityId, scheduleForm, scheduleDispatch, clientTags }: SchedulerFormProps) {
     const supabase = useSupabase();
@@ -240,12 +251,20 @@ export function SchedulerForm({ entityType, entityId: propEntityId, scheduleForm
 }
 
 /**
- * @param {Map<number, Partial<ScheduleAssignment>[]>} schedule - A map where keys are month identifiers (or -1 for weekdays),
- * and values are arrays of schedule assignments for that period.
- * @param {string} entityID - The ID of the client or tag whose schedule assignments are being saved.
- * @param {('client' | 'tag')} entityType - Whether saving for a client or tag.
- * @description saveSchedule is an asynchronous function that saves schedule assignments to the database.
- * It handles weekday assignments (key -1) and date-specific assignments separately, deleting existing and inserting new ones.
+ * Persists the in-memory schedule map to Supabase using a delete-then-insert strategy.
+ * Weekday assignments (key `-1`) replace all existing weekday rows for the entity.
+ * Date assignments (any positive key) replace all rows within that month's UTC range.
+ * Tag-derived assignments in client maps are filtered out before saving.
+ *
+ * @param {Map<number, Partial<ScheduleAssignment>[]>} schedule - Assignment map; key -1 = weekdays, other keys = `monthIdentifier` values
+ * @param {string} entityID - UUID of the client or tag being saved
+ * @param {"client" | "tag"} entityType - Whether saving client or tag assignments
+ * @param {SupabaseClient} supabase - Supabase client instance
+ *
+ * @example
+ * ```tsx
+ * await saveSchedule(scheduleForm, clientId, 'client', supabase);
+ * ```
  */
 export async function saveSchedule(
     schedule: Map<number, Partial<ScheduleAssignment>[]>,
