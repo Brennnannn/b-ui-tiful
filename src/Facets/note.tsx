@@ -1,52 +1,23 @@
-import { useEffect, useState } from 'react';
-import { NoteTemplate } from '@bear-behavior/types';
-import { Eye, EyeOff, Lock, Unlock } from 'lucide-react';
-import { useSupabase } from '../context/supabaseContext';
+import { cloneElement } from 'react';
+import { twMerge } from 'tailwind-merge';
+import { Link } from 'react-router-dom';
 
-interface NoteFullProps {
+type NoteFullProps = {
     title: string;
-    isClientVisible: boolean;
-    isRequired: boolean;
-    showStatus: boolean;
-    readonly?: boolean
+    icons?: React.ReactNode[];
+    readonly?: boolean;
     content: string;
     updateContent: (content: string) => void;
 }
 
 /**
- * Renders a note card with a title, textarea for content, and optional visibility/required status icons.
+ * Renders a note card with a title, textarea for content, and optional header icons.
  * When `readonly` is true the textarea is non-editable and styled with a muted background.
  *
- * @param {string} title - Heading shown at the top of the card
- * @param {boolean} isClientVisible - Controls the eye/eye-off status icon when `showStatus` is true
- * @param {boolean} isRequired - Controls the lock/unlock status icon when `showStatus` is true
- * @param {boolean} showStatus - Whether to render the visibility and required status icons
- * @param {boolean} [readonly] - When true, disables textarea editing
- * @param {string} content - Current note text
- * @param {(content: string) => void} updateContent - Called on each textarea change with the new text
- *
  * @example
- * ```tsx
- * <NoteFull
- *   title="Session Notes"
- *   isClientVisible={true}
- *   isRequired={false}
- *   showStatus
- *   content={notes}
- *   updateContent={setNotes}
- * />
- * ```
+ * <NoteFull title="Session Notes" icons={[<NoteVisibleIcon key="v" />]} content={notes} updateContent={setNotes} />
  */
-export function NoteFull({
-    title,
-    isClientVisible,
-    isRequired,
-    showStatus,
-    readonly,
-    content,
-    updateContent,
-}: NoteFullProps) {
-
+export function NoteFull({ title, icons, readonly, content, updateContent }: NoteFullProps) {
     const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
         updateContent(e.target.value);
     };
@@ -55,7 +26,11 @@ export function NoteFull({
         <div className="bg-surface p-4 rounded-lg shadow border border-trim w-full">
             <div className="flex justify-between items-start mb-2">
                 <h4 className="text-lg text-text font-medium">{title}</h4>
-                {showStatus && <Status isRequired={!!isRequired} clientVisible={!!isClientVisible} />}
+                {icons && icons.length > 0 && (
+                    <div className="flex gap-2 items-center">
+                        {icons}
+                    </div>
+                )}
             </div>
             <textarea
                 value={content}
@@ -69,126 +44,85 @@ export function NoteFull({
     );
 }
 
-interface NoteProps {
-    id?: string;
-    templateID?: string;
-    readonly?: boolean;
-    showStatus?: boolean;
-    content: string;
-    updateContent: (content: string) => void;
-}
+// 1. Define the base props that they all share
+type BaseIconProps = {
+    icon: React.ReactNode;
+    title?: string;
+};
+
+// 2. Define the three mutually exclusive states
+type IconWithLink = BaseIconProps & {
+    link: string;
+    callback?: never;
+};
+
+type IconWithCallback = BaseIconProps & {
+    callback: () => void;
+    link?: never;
+};
+
+type IconWithNeither = BaseIconProps & {
+    link?: never;
+    callback?: never;
+};
+
+// 3. Combine them into a union
+type IconProps = IconWithLink | IconWithCallback | IconWithNeither;
 
 /**
- * Fetches a note template (and optionally an existing note's content) from Supabase,
- * then renders a `NoteFull`. Shows a skeleton while loading.
- * Either `id` (existing note) or `templateID` must be supplied; providing neither renders nothing.
- *
- * @param {string} [id] - ID of an existing `client_notes` row; pre-fills content and resolves the template
- * @param {string} [templateID] - ID of a `note_templates` row used when creating a new note
- * @param {boolean} [readonly=false] - Passed through to `NoteFull` to disable editing
- * @param {boolean} [showStatus=false] - Whether to render visibility/required status icons
- * @param {string} content - Controlled note text
- * @param {(content: string) => void} updateContent - Called with the new text on change (or pre-fill from Supabase)
+ * Renders a single icon with an optional tooltip, click callback, or router link.
+ * Pass `callback` for click-only actions or `link` for navigation; neither renders a static icon.
  *
  * @example
- * ```tsx
- * <Note templateID="template-123" content={text} updateContent={setText} />
- * <Note id="note-456" content={text} updateContent={setText} readonly showStatus />
- * ```
+ * <NoteIcon icon={<Eye className="text-success" />} title="Visible" />
+ * <NoteIcon icon={<Plus className="text-success" />} title="Add" callback={handleAdd} />
  */
-export function Note({
-    id,
-    templateID,
-    readonly = false,
-    showStatus = false,
-    content,
-    updateContent
-}: NoteProps) {
+export function NoteIcon({ icon, title, callback, link }: IconProps) {
 
-    const supabase = useSupabase();
-    const [template, setTemplate] = useState<Partial<NoteTemplate> | null>(null);
-    const [loading, setLoading] = useState(true);
+    const iconElement = icon as React.ReactElement<React.HTMLAttributes<HTMLElement>>;
 
-    useEffect(() => {
-        (async () => {
-            let templateLocal = templateID;
-            if (!id && !templateID) return;
-            if (id) {
-                const { data: noteData, error: noteError } = await supabase
-                    .from('client_notes')
-                    .select('content, note_template_id')
-                    .eq('id', id)
-                    .single();
-                if (noteError || !noteData) throw noteError;
-                templateLocal = noteData.note_template_id;
-                updateContent(noteData.content || '');
-            }
-
-            if (templateLocal) {
-                const { data: templateData, error: templateError } = await supabase
-                    .from('note_templates')
-                    .select('id, title, is_required, client_visible')
-                    .eq('id', templateLocal)
-                    .single();
-                if (templateError) throw templateError;
-                setTemplate(templateData);
-            }
-            setLoading(false);
-        })();
-    }, [id, templateID, showStatus, useSupabase]);
-
-
-
-    if (loading || (!id && !templateID)) {
-        return (
-            <div className="bg-background p-4 rounded-lg shadow border border-trim animate-pulse">
-                <div className="flex justify-between items-start mb-2">
-                    <div className="h-6 bg-gray-200 rounded w-3/4"></div>
-                    <div className="flex gap-2">
-                        <div className="h-5 w-5 bg-gray-200 rounded"></div>
-                        <div className="h-5 w-5 bg-gray-200 rounded"></div>
-                    </div>
-                </div>
-                <div className="w-full min-h-[100px] bg-gray-200 rounded-md"></div>
+    const inner = (
+        <div className={`flex gap-2 items-center ${callback || link ? 'cursor-pointer' : ''}`}
+            onClick={callback}
+        >
+            <div title={title ? title : undefined}>
+                {
+                    cloneElement(iconElement, {
+                        className: twMerge(iconElement.props.className, 'h-5 w-5')
+                    })
+                }
             </div>
-        );
-    }
-
-    return (
-        <NoteFull
-            title={template?.title ?? ''}
-            isClientVisible={template?.client_visible ?? false}
-            isRequired={template?.is_required ?? false}
-            showStatus={showStatus}
-            readonly={readonly}
-            content={content}
-            updateContent={updateContent}
-        />
-    )
-}
-
-// Status helper component
-function Status({ isRequired, clientVisible }: { isRequired: boolean; clientVisible: boolean }) {
-    return (
-        <div className="flex gap-2 items-center cursor-pointer">
-            {isRequired ? (
-                <div title="Required">
-                    <Lock className="text-text h-5 w-5" />
-                </div>
-            ) : (
-                <div title="Not Required">
-                    <Unlock className="text-text h-5 w-5" />
-                </div>
-            )}
-            {clientVisible ? (
-                <div title="Visible to Client">
-                    <Eye className="text-success h-5 w-5" />
-                </div>
-            ) : (
-                <div title="Not Visible to Client">
-                    <EyeOff className="text-error h-5 w-5" />
-                </div>
-            )}
         </div>
     );
+
+    if (link) {
+        return (
+            <Link to={link}>
+                {inner}
+            </Link>
+        );
+    } else return inner;
+}
+
+export type NoteIconActionProps =
+    | { callback: () => void; link?: never }
+    | { link: string; callback?: never }
+    | { callback?: never; link?: never }
+
+/**
+ * Dispatches to the correct `NoteIcon` variant based on whether `props` carries a `callback`, a `link`, or neither.
+ * Centralises the discriminated-union branching so predefined icon components stay one-liners.
+ *
+ * @example
+ * buildIcon(<Eye className="text-success" />, 'Visible', {})
+ * buildIcon(<Plus className="text-success" />, 'Add', { callback: handleAdd })
+ */
+export function buildIcon(icon: React.ReactNode, title: string, props: NoteIconActionProps) {
+    if ('link' in props && props.link !== undefined) {
+        return <NoteIcon icon={icon} title={title} link={props.link} />;
+    }
+    if ('callback' in props && props.callback !== undefined) {
+        return <NoteIcon icon={icon} title={title} callback={props.callback} />;
+    }
+    return <NoteIcon icon={icon} title={title} />;
 }

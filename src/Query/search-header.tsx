@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@bear-behavior/ui";
 
-interface SearchHeaderProps {
+type SearchHeaderProps = {
     searchQuery: string;
     setSearchQuery: (value: string) => void;
     title: string;
     onSearch: () => Promise<void>;
     minLength?: number;
+    disabled?: boolean;
 }
 
 /**
@@ -33,7 +34,7 @@ interface SearchHeaderProps {
  * ```
  */
 
-export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0 }: SearchHeaderProps) {
+export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false }: SearchHeaderProps) {
     const [loading, setLoading] = useState(false);
 
     useEffect(() => {
@@ -63,14 +64,14 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}
                         minLength={minLength}
-                        disabled={loading}
+                        disabled={loading || disabled}
                     />
                 </div>
             </div>
             <Button
                 scheme="primary"
                 onClick={handleSearch}
-                disabled={loading || searchQuery.length < minLength}
+                disabled={loading || disabled || searchQuery.length < minLength}
             >
                 Search
             </Button>
