@@ -47,7 +47,7 @@ export function AuthProvider({ children, supabase, onCleanup }: AuthProviderProp
         } = supabase.auth.onAuthStateChange((event, session) => {
             const newUser = session?.user ?? null;
 
-            if (event === 'SIGNED_OUT' || event === 'USER_DELETED') {
+            if (event === 'SIGNED_OUT') {
                 onCleanup?.(event);
             }
 
