@@ -36,7 +36,7 @@ export function NavItem({ link, child, text }: NavItemProps) {
 
             <div className="h-5 sm:h-4 w-5 sm:w-4">
                 {isValidElement(child)    //Inject styling into icon
-                    ? cloneElement(child as ReactElement, { className: "h-5 w-5" })
+                    ? cloneElement(child as ReactElement<{ className?: string }>, { className: "h-5 w-5" })
                     : child}
             </div>
 

@@ -1,6 +1,6 @@
-import { NavItemProps } from "@/Auth-Nav/Navigation/components/nav-item";
+import { NavItemProps } from "@bear-behavior/ui";
 import { TableResults, TableRow } from "@bear-behavior/ui";
-import { cloneElement, isValidElement, ReactElement } from "react";
+import { cloneElement, Fragment, isValidElement, ReactElement } from "react";
 import { Link } from "react-router-dom";
 
 interface horizontalNavProps {
@@ -34,9 +34,7 @@ export function HorizontalNav({ headers, navItems }: horizontalNavProps) {
         >
             <TableRow className="!p-0">
                 {navItems.map((item, idx) =>
-                    isValidElement(item)
-                        ? cloneElement(item as ReactElement, { key: idx, idx })
-                        : item
+                    <Fragment key={idx}>{item}</Fragment>
                 )}
             </TableRow>
         </TableResults>
@@ -62,7 +60,7 @@ export function HorizontalNavItem({ link, child, text }: NavItemProps) {
             <div className="h-4 w-4"
                 title={`Navigate to ${text}`}>
                 {isValidElement(child)    //Inject styling into icon
-                    ? cloneElement(child as ReactElement, { className: "h-4 w-4" })
+                    ? cloneElement(child as ReactElement<{ className?: string }>, { className: "h-4 w-4" })
                     : child}
             </div>
             <div className='ml-2 text-nowrap overflow-ellipsis'>
