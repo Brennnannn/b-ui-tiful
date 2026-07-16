@@ -1,16 +1,12 @@
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
-import { FormField } from "../Forms/form-fields";
-import { email, eq, minLength, required, validator } from "../Forms/form-validations";
+import { FormFullContext, FormWrapper } from "@ui/Forms/form-wrapper";
+import { FormField } from "@ui/Forms/form-fields";
+import { email, eq, minLength, required, validator } from "@ui/Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
 
-interface SignUpProps extends Omit<authPageProps, "supabase"> {
-    handleSignUp?: (form: signUpFormShape) => Promise<void>;
-}
-
-export interface signUpFormShape {
+export type signUpFormShape = {
     firstName: string;
     lastName: string;
     email: string;
@@ -18,22 +14,33 @@ export interface signUpFormShape {
     confirmPassword: string;
 }
 
+type SignUpProps = Omit<authPageProps, "supabase"> & {
+    onSubmit: (data: signUpFormShape) => Promise<{ error?: string }>;
+    onSuccess?: () => void;
+}
+
+type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
+    error?: string;
+}
+
 /**
- * Renders a registration form collecting first name, last name, email,
- * password, and password confirmation. Validates all fields before calling `handleSignUp`.
- * Wraps fields in a `FormWrapper` so validation state is shared across all inputs.
+ * Renders a registration form collecting name, email, password, and confirmation.
+ * Calls `onSubmit` with the validated form data, displays any returned error,
+ * and calls `onSuccess` on successful registration.
  *
- * @param {(form: signUpFormShape) => Promise<void>} [handleSignUp] - Async callback invoked with the validated form on submit
- * @param {boolean} [forgotPassword=true] - Whether to show the forgot-password link
- * @param {boolean} [signIn=true] - Whether to show the sign-in link
+ * @param onSubmit Handler that creates the account and returns `{ error? }`.
+ * @param onSuccess Optional callback fired after successful sign-up.
  *
  * @example
  * ```tsx
- * <SignUp handleSignUp={async (form) => { await createUser(form); }} />
+ * <SignUp
+ *   onSubmit={(form) => handleSignUp(supabase, form, { profileUrl: `${url}/functions/v1/create-user` })}
+ *   onSuccess={() => navigate('/sign-in')}
+ * />
  * ```
  */
-export function SignUp({ handleSignUp, forgotPassword = true, signIn = true }: SignUpProps) {
-
+export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = true }: SignUpProps) {
+    const [errorMsg, setErrorMsg] = useState<string | undefined>();
 
     const form: signUpFormShape = {
         firstName: '',
@@ -43,14 +50,24 @@ export function SignUp({ handleSignUp, forgotPassword = true, signIn = true }: S
         confirmPassword: ''
     };
 
+    async function handleSubmit(data: signUpFormShape) {
+        setErrorMsg(undefined);
+        const result = await onSubmit(data);
+        if (result.error) {
+            setErrorMsg(result.error);
+        } else {
+            onSuccess?.();
+        }
+    }
+
     return (
-        <FormWrapper onSubmit={handleSignUp} initial={form}>
-            <SignUpFields forgotPassword={forgotPassword} signIn={signIn} />
+        <FormWrapper onSubmit={handleSubmit} initial={form}>
+            <SignUpFields forgotPassword={forgotPassword} signIn={signIn} error={errorMsg} />
         </FormWrapper>
     )
 }
 
-function SignUpFields({ forgotPassword = true, signIn = true }: Partial<SignUpProps>) {
+function SignUpFields({ forgotPassword = true, signIn = true, error }: SignUpFieldsProps) {
     const formContext = useContext(FormFullContext);
     if (!formContext) {
         throw new Error("SignUpFields must be used within a FormWrapper");
@@ -58,9 +75,7 @@ function SignUpFields({ forgotPassword = true, signIn = true }: Partial<SignUpPr
     const password = String(formContext.form.password ?? "");
 
     return (
-        <AuthBase title="Create Account" forgotPassword={forgotPassword} signUp={false} signIn={signIn}>
-
-
+        <AuthBase title="Create Account" forgotPassword={forgotPassword} signUp={false} signIn={signIn} error={error}>
             <div className="flex flex-col sm:flex-row sm:gap-2">
                 <FormField fieldName="firstName" label="First Name" validation={required} />
                 <FormField fieldName="lastName" label="Last Name" validation={required} />

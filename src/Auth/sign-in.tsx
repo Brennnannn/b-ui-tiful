@@ -1,66 +1,54 @@
-import { Link, useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormWrapper } from "../Forms/form-wrapper";
-import { FormField } from "../Forms/form-fields";
-import { email, required } from "../Forms/form-validations";
+import { FormWrapper } from "@ui/Forms/form-wrapper";
+import { FormField } from "@ui/Forms/form-fields";
+import { required } from "@ui/Forms/form-validations";
 import { useState } from "react";
 import { authPageProps } from "./authPageInterface";
-import { useSupabase } from "../context/supabaseContext";
 
-interface formShape {
+type formShape = {
     email: string;
     password: string;
 }
 
+type SignInProps = authPageProps & {
+    onSubmit: (data: formShape) => Promise<{ error?: string }>;
+    onSuccess?: () => void;
+}
+
 /**
- * Renders a sign-in form that authenticates users via Supabase.
- * Redirects to "/" on success and shows an inline error on failed credentials.
+ * Renders a sign-in form. Calls `onSubmit` with email/password and displays
+ * any returned error; calls `onSuccess` on successful authentication.
  *
- * @param {boolean} [forgotPassword=true] - Whether to show the forgot-password link
- * @param {boolean} [signUp=true] - Whether to show the sign-up link
+ * @param onSubmit Handler that performs authentication and returns `{ error? }`.
+ * @param onSuccess Optional callback fired after successful sign-in.
  *
  * @example
  * ```tsx
- * <SignIn forgotPassword signUp />
+ * <SignIn onSubmit={(form) => handleSignIn(supabase, form)} onSuccess={() => navigate('/')} />
  * ```
  */
-export function SignIn({ forgotPassword = true, signUp = true }: authPageProps) {
+export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSuccess }: SignInProps) {
 
     const form: formShape = {
         email: '',
         password: ''
     };
 
-    const supabase = useSupabase();
-    const navigate = useNavigate();
-    const [incorrect, setIncorrect] = useState<boolean>(false);
+    const [errorMsg, setErrorMsg] = useState<string | undefined>();
 
-    const errorMessage = "Incorrect email or password";
-
-    async function handleSignIn(form: formShape) {
-
-        if (!form.email || !form.password) {
-            setIncorrect(true);
-            return;
-        }
-
-        const { error } = await supabase.auth.signInWithPassword({
-            email: form.email,
-            password: form.password,
-        });
-
-        if (error) {
-            setIncorrect(true);
-            console.error("Sign in error:", error);
+    async function handleSubmit(data: formShape) {
+        const result = await onSubmit(data);
+        if (result.error) {
+            setErrorMsg(result.error);
         } else {
-            navigate("/");
+            onSuccess?.();
         }
     }
 
     return (
-        <FormWrapper onSubmit={handleSignIn} initial={form}>
-            <AuthBase title="Sign In" forgotPassword={forgotPassword} signUp={signUp} signIn={false} error={incorrect ? errorMessage : undefined}>
+        <FormWrapper onSubmit={handleSubmit} initial={form}>
+            <AuthBase title="Sign In" forgotPassword={forgotPassword} signUp={signUp} signIn={false} error={errorMsg}>
                 <FormField fieldName="email" label="Email" type="email" validation={required} />
                 <FormField fieldName="password" label="Password" type="password" validation={required} />
                 <div className="flex gap-4 w-full justify-center">
