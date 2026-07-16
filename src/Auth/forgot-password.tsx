@@ -1,65 +1,66 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { useSupabase } from "../context/supabaseContext";
-import { FormWrapper } from "../Forms/form-wrapper";
-import { FormField } from "../Forms/form-fields";
-import { email, required, validator } from "../Forms/form-validations";
+import { FormWrapper } from "@ui/Forms/form-wrapper";
+import { FormField } from "@ui/Forms/form-fields";
+import { email, required, validator } from "@ui/Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
 
-interface formShape {
+type formShape = {
     email: string;
 }
 
+type ForgotPasswordProps = authPageProps & {
+    onSubmit: (data: formShape) => Promise<{ error?: string; message?: string }>;
+    onSuccess?: () => void;
+}
+
+const DEFAULT_SUCCESS_MESSAGE = 'Recovery email sent. Check your inbox — if you don\'t see it, check spam and wait a few minutes.';
+
 /**
- * Renders a form for requesting a password reset email via Supabase.
- * Redirects to "/sign-in" on success; shows an inline error for invalid emails.
+ * Renders a form for requesting a password reset email.
+ * Displays the returned `message` on success (falling back to a default),
+ * or the returned `error` on failure.
  *
- * @param {boolean} [signIn=false] - Whether to show the sign-in link
- * @param {boolean} [signUp=true] - Whether to show the sign-up link
+ * @param onSubmit Handler that sends the reset email and returns `{ error?, message? }`.
+ * @param onSuccess Optional callback fired after a successful submission.
  *
  * @example
  * ```tsx
- * <ForgotPassword signIn={false} signUp />
+ * <ForgotPassword
+ *   onSubmit={(form) => handleForgotPassword(supabase, form, `${window.location.origin}/reset-password`)}
+ * />
  * ```
  */
-export function ForgotPassword({ signIn = false, signUp = true }: authPageProps) {
-    const supabase = useSupabase();
-    const navigate = useNavigate();
-    const [incorrect, setIncorrect] = useState<boolean>(false);
+export function ForgotPassword({ signIn = false, signUp = true, onSubmit, onSuccess }: ForgotPasswordProps) {
 
-    const form: formShape = {
-        email: ''
-    };
+    const form: formShape = { email: '' };
 
-    const errorMessage = "Invalid email";
+    const [errorMsg, setErrorMsg] = useState<string | undefined>();
+    const [successMsg, setSuccessMsg] = useState<string | undefined>();
 
-    async function handleForgotPassword(form: formShape) {
-        setIncorrect(false);
-
-        if (!form.email) {
-            setIncorrect(true);
-            return;
-        }
-
-        const { error } = await supabase.auth.resetPasswordForEmail(form.email, {
-            redirectTo: `${window.location.origin}/reset-password`,
-        });
-
-        if (error) {
-            setIncorrect(true);
-            console.error("Password reset error:", error);
+    async function handleSubmit(data: formShape) {
+        setErrorMsg(undefined);
+        const result = await onSubmit(data);
+        if (result.error) {
+            setErrorMsg(result.error);
         } else {
-            alert("Recovery email has been sent, check your inbox.\nIf it cannot be found, check spam and wait a 5 minutes.")
-            // Successfully sent recovery email
-            navigate("/sign-in");
+            setSuccessMsg(result.message ?? DEFAULT_SUCCESS_MESSAGE);
+            onSuccess?.();
         }
     }
 
+    if (successMsg) {
+        return (
+            <AuthBase title="Send Recovery Email" forgotPassword={false} signIn={signIn} signUp={signUp}>
+                <p className="text-text-muted text-center py-2">{successMsg}</p>
+            </AuthBase>
+        );
+    }
+
     return (
-        <FormWrapper onSubmit={handleForgotPassword} initial={form}>
-            <AuthBase title="Send Recovery Email" forgotPassword={false} signIn={signIn} signUp={signUp} error={incorrect ? errorMessage : undefined}>
+        <FormWrapper onSubmit={handleSubmit} initial={form}>
+            <AuthBase title="Send Recovery Email" forgotPassword={false} signIn={signIn} signUp={signUp} error={errorMsg}>
                 <FormField
                     fieldName="email"
                     label="Email"

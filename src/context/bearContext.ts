@@ -46,7 +46,7 @@ const headerBumpContext = createContext<string | null>(null)
  * </BearProvider>
  * ```
  */
-export function BearProvider<TContextValue, TAppValue = TContextValue>({
+function BearProvider<TContextValue, TAppValue = TContextValue>({
     value,
     children,
     context,

@@ -1,6 +1,6 @@
 import { cloneElement, isValidElement, ReactElement } from "react";
 import { Link } from "react-router-dom";
-import { screenSizeCtx } from "../context/bearContext";
+import { screenSizeCtx } from "@ui/context/bearContext";
 
 export interface NavItemProps {
     link: string;

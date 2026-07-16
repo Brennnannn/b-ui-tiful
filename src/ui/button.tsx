@@ -1,6 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Plus, ArrowLeftToLine } from "lucide-react";
 import { twMerge } from "tailwind-merge";
 
 type ButtonScheme = "default" | "primary" | "anti";
@@ -70,42 +68,3 @@ export function Button({
   );
 }
 
-/**
- * Renders a primary-scheme button that navigates to the relative `"new"` route.
- * Uses `useNavigate` — must be rendered inside a React Router context.
- *
- * @param {string} type - Label for the item type shown as "Create new {type}"
- *
- * @example
- * ```tsx
- * <CreateNewButton type="client" />
- * ```
- */
-export function CreateNewButton({ type }: { type: string }) {
-  const navigate = useNavigate();
-  return (
-    <Button scheme="primary" onClick={() => navigate("new")}>
-      <Plus className="mr-2" />
-      <span>Create new {type}</span>
-    </Button>
-  );
-}
-
-/**
- * Renders a button that navigates back one step in history (`navigate(-1)`).
- * Uses `useNavigate` — must be rendered inside a React Router context.
- *
- * @example
- * ```tsx
- * <BackToSearchButton />
- * ```
- */
-export function BackToSearchButton() {
-  const navigate = useNavigate();
-  return (
-    <Button onClick={() => navigate(-1)}>
-      <ArrowLeftToLine className="mr-2" />
-      <span>Back to search</span>
-    </Button>
-  );
-}

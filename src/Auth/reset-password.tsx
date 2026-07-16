@@ -1,73 +1,62 @@
 import { useContext, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { useSupabase } from "../context/supabaseContext";
-import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
-import { FormField } from "../Forms/form-fields";
-import { eq, minLength, required, validator } from "../Forms/form-validations";
+import { FormFullContext, FormWrapper } from "@ui/Forms/form-wrapper";
+import { FormField } from "@ui/Forms/form-fields";
+import { eq, minLength, required, validator } from "@ui/Forms/form-validations";
 
-interface ResetPasswordProps {
+type ResetPasswordProps = {
     requirements: validator[];
+    onSubmit: (data: { password: string; confirm: string }) => Promise<{ error?: string }>;
+    onSuccess?: () => void;
 }
 
-interface formShape {
-    password: string;
-    confirm: string;
+type ResetPasswordFieldsProps = {
+    error?: string;
+    requirements?: validator[];
 }
 
 /**
  * Renders a form for setting a new password after following a reset link.
- * Validates that both entries match before calling Supabase to update the password.
- * Redirects to "/" on success; surfaces any Supabase error inline.
+ * Validates that both entries match before calling `onSubmit`.
+ * Calls `onSuccess` on success.
  *
- * @param {validator[]} requirements - Additional validation rules applied to the new password (e.g. `minLength(8)`)
+ * @param requirements Additional validation rules for the new password (e.g. `minLength(8)`).
+ * @param onSubmit Handler that updates the password and returns `{ error? }`.
+ * @param onSuccess Optional callback fired after a successful password update.
  *
  * @example
  * ```tsx
- * <ResetPassword requirements={[minLength(8)]} />
+ * <ResetPassword
+ *   requirements={[minLength(8)]}
+ *   onSubmit={(form) => handleResetPassword(supabase, form)}
+ *   onSuccess={() => navigate('/')}
+ * />
  * ```
  */
-export function ResetPassword({ requirements }: ResetPasswordProps) {
-    const supabase = useSupabase();
-    const navigate = useNavigate();
-    const [incorrect, setIncorrect] = useState<string>();
+export function ResetPassword({ requirements, onSubmit, onSuccess }: ResetPasswordProps) {
+    const [error, setError] = useState<string | undefined>();
 
-    const form: formShape = {
-        password: '',
-        confirm: ''
-    };
+    const form = { password: '', confirm: '' };
 
-    async function handleResetPassword(form: formShape) {
-        setIncorrect(undefined);
-
-        // Update password
-        const { error } = await supabase.auth.updateUser({
-            password: form.password,
-        });
-
-        if (error) {
-            setIncorrect(error.message);
-            console.error("Password reset error:", error);
+    async function handleSubmit(data: { password: string; confirm: string }) {
+        setError(undefined);
+        const result = await onSubmit(data);
+        if (result.error) {
+            setError(result.error);
         } else {
-            // Successfully updated password
-            navigate("/");
+            onSuccess?.();
         }
     }
 
     return (
-        <FormWrapper onSubmit={handleResetPassword} initial={form}>
-            <ResetPasswordFields incorrect={incorrect} />
+        <FormWrapper onSubmit={handleSubmit} initial={form}>
+            <ResetPasswordFields error={error} requirements={requirements} />
         </FormWrapper>
     )
 }
 
-interface ResetPasswordFieldsProps {
-    incorrect?: string;
-    requirements?: validator[];
-}
-
-function ResetPasswordFields({ incorrect, requirements }: ResetPasswordFieldsProps) {
+function ResetPasswordFields({ error, requirements }: ResetPasswordFieldsProps) {
     const formContext = useContext(FormFullContext);
     if (!formContext) {
         throw new Error("ResetPasswordFields must be used within a FormWrapper");
@@ -75,7 +64,7 @@ function ResetPasswordFields({ incorrect, requirements }: ResetPasswordFieldsPro
     const password = String(formContext.form.password ?? "");
 
     return (
-        <AuthBase title="Update Password" error={incorrect} forgotPassword={false} signUp={false}>
+        <AuthBase title="Update Password" error={error} forgotPassword={false} signUp={false}>
             <FormField
                 fieldName="password"
                 label="New Password"

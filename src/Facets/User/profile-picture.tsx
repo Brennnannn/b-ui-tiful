@@ -1,6 +1,5 @@
 import { UserRound } from 'lucide-react';
-import { useRef, useEffect, useState } from 'react';
-import { useSupabase } from '../../context/supabaseContext';
+import { useRef } from 'react';
 
 type ProfilePictureProps = {
     imageUrl: string | null | undefined;
@@ -15,87 +14,18 @@ const sizeMap = {
     lg: 'h-24 w-24 sm:h-30 sm:w-30',
 };
 
-/**
- * Displays a user's profile picture with optional click-to-upload editing.
- * If `imageUrl` is a Supabase storage path (not a data URI), generates a signed URL with a 1-hour expiry.
- * When not readonly, clicking opens a file picker; the selected image is automatically
- * center-cropped to a square and resized to a maximum of 720×720 px before calling `setImageUrl`.
- * Falls back to a `UserRound` icon when no image is available.
- *
- * @param {string | null | undefined} imageUrl - A Supabase storage path, a data URI, or null/undefined for the default icon
- * @param {(url: string) => void} [setImageUrl] - Callback invoked with the cropped data URI after the user selects a file
- * @param {boolean} [readonly=true] - Disables the file picker when true
- * @param {"sm" | "md" | "lg"} [size="md"] - Avatar size: sm ≈ 24–40 px, md ≈ 48–64 px, lg ≈ 96–120 px
- *
- * @example
- * ```tsx
- * <ProfilePicture
- *   imageUrl={profile.picture_path}
- *   setImageUrl={setCroppedDataUrl}
- *   readonly={false}
- *   size="lg"
- * />
- * ```
- */
-
 export function ProfilePicture({
     imageUrl,
     setImageUrl,
     readonly = true,
     size = 'md',
 }: ProfilePictureProps) {
-    const supabase = useSupabase();
     const inputRef = useRef<HTMLInputElement>(null);
-    const [displayUrl, setDisplayUrl] = useState<string | null>(null);
-
-    // Generate signed URL from file path
-    useEffect(() => {
-        let mounted = true;
-
-        const getSignedUrl = async () => {
-            if (!imageUrl) {
-                setDisplayUrl(null);
-                return;
-            }
-
-            // If it's a data URI (from cropping), use it directly
-            if (imageUrl.startsWith('data:')) {
-                setDisplayUrl(imageUrl);
-                return;
-            }
-
-            // It's a file path - generate signed URL
-            try {
-                const { data, error } = await supabase.storage
-                    .from('profile-pictures')
-                    .createSignedUrl(imageUrl, 3600); // 1 hour expiry
-
-                if (error) throw error;
-
-                if (mounted && data?.signedUrl) {
-                    setDisplayUrl(data.signedUrl);
-                }
-            } catch (error) {
-                console.error('Error generating signed URL:', error);
-                if (mounted) setDisplayUrl(null);
-            }
-        };
-
-        getSignedUrl();
-
-        return () => {
-            mounted = false;
-        };
-    }, [imageUrl, supabase]);
 
     const handleClick = () => {
-        if (!readonly && inputRef.current) {
-            inputRef.current.click();
-        }
+        if (!readonly && inputRef.current) inputRef.current.click();
     };
 
-
-    // Crop to square and resize to max 720x720
     const cropAndResizeImage = (src: string, callback: (dataUrl: string) => void) => {
         const img = new window.Image();
         img.onload = () => {
@@ -109,17 +39,7 @@ export function ProfilePicture({
             canvas.height = targetSize;
             const ctx = canvas.getContext('2d');
             if (ctx) {
-                ctx.drawImage(
-                    img,
-                    sx,
-                    sy,
-                    minSide,
-                    minSide,
-                    0,
-                    0,
-                    targetSize,
-                    targetSize
-                );
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
                 callback(canvas.toDataURL('image/png'));
             }
         };
@@ -146,18 +66,13 @@ export function ProfilePicture({
             onClick={handleClick}
             aria-label="profile picture"
         >
-            {displayUrl ? (
-                <img
-                    src={displayUrl}
-                    alt="profile picture"
-                    className={`w-full h-full 'rounded-lg`}
-                />
+            {imageUrl ? (
+                <img src={imageUrl} alt="profile picture" className="w-full h-full rounded-lg" />
             ) : (
                 <div className="flex items-center justify-center w-full h-full">
                     <UserRound className="text-text-muted w-2/3 h-2/3" />
                 </div>
             )}
-            {/* Hidden file input for upload, only rendered if not readonly */}
             {!readonly && (
                 <input
                     ref={inputRef}
@@ -170,4 +85,4 @@ export function ProfilePicture({
             )}
         </div>
     );
-};
+}
