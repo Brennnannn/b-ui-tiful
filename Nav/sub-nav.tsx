@@ -3,7 +3,7 @@ import { Link, Outlet } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { TableResults, TableRow, ForegroundFocus, Frame, Card, BearHeaderBumpProvider } from "@bear-behavior/ui";
 import { NavItemProps } from "@bear-behavior/ui";
-import { screenSizeCtx } from "@ui/context/bearContext";
+import { screenSizeCtx } from "../context/bearContext";
 
 // Header bump context for controlling margin offset
 const HeaderBumpContext = createContext<string>("ml-14");

@@ -1,6 +1,6 @@
 import React from "react";
 import { startOfMonth, endOfMonth, eachDayOfInterval, getDay, format } from "date-fns";
-import { screenSizeCtx } from "@ui/context/bearContext";
+import { screenSizeCtx } from "../context/bearContext";
 
 
 interface CalendarDayProps {

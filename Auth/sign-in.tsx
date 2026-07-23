@@ -1,8 +1,8 @@
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormWrapper } from "@ui/Forms/form-wrapper";
-import { FormField } from "@ui/Forms/form-fields";
-import { required } from "@ui/Forms/form-validations";
+import { FormWrapper } from "../Forms/form-wrapper";
+import { FormField } from "../Forms/form-fields";
+import { required } from "../Forms/form-validations";
 import { useState } from "react";
 import { authPageProps } from "./authPageInterface";
 

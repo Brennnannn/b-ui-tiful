@@ -1,9 +1,9 @@
 import { useContext, useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormFullContext, FormWrapper } from "@ui/Forms/form-wrapper";
-import { FormField } from "@ui/Forms/form-fields";
-import { eq, minLength, required, validator } from "@ui/Forms/form-validations";
+import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
+import { FormField } from "../Forms/form-fields";
+import { eq, minLength, required, validator } from "../Forms/form-validations";
 
 type ResetPasswordProps = {
     requirements: validator[];

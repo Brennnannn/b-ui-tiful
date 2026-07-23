@@ -1,7 +1,7 @@
 import { format, addMonths, isBefore, isAfter, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button, Card } from "@bear-behavior/ui";
-import { screenSizeCtx } from "@ui/context/bearContext";
+import { screenSizeCtx } from "../context/bearContext";
 
 interface CalendarMonthProps {
     /** The currently selected month (any date within the month). */

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect } from "react";
 import { FormField } from "./form-fields";
 import { FormFullContext } from "./form-wrapper";
-import { Button } from "@ui/ui/button";
+import { Button } from "../ui/button";
 import { X } from "lucide-react";
 
 interface ArrayFieldContextValue {

@@ -1,4 +1,4 @@
-import { Card } from '@ui/ui/card';
+import { Card } from '../../ui/card';
 import { twMerge } from 'tailwind-merge';
 
 export interface ActivityRenderVars {

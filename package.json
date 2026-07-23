@@ -3,9 +3,9 @@
   "version": "0.0.0",
   "private": true,
   "exports": {
-    ".": "./src/index.ts",
-    "./context/*": "./src/context/*.ts",
-    "./*": "./src/*.tsx"
+    ".": "./index.ts",
+    "./*.ts": "./*.ts",
+    "./*.tsx": "./*.tsx"
   },
   "scripts": {
     "lint": "eslint . --max-warnings 0",

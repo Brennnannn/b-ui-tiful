@@ -1,6 +1,6 @@
-import { Card } from '@ui/ui/card';
+import { Card } from '../../ui/card';
 import { ProfilePicture } from './profile-picture';
-import { headerBumpCtx, screenSizeCtx } from '@ui/context/bearContext';
+import { headerBumpCtx, screenSizeCtx } from '../../context/bearContext';
 
 type ProfileCardFullProps = {
     firstName: string;

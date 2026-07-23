@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormWrapper } from "@ui/Forms/form-wrapper";
-import { FormField } from "@ui/Forms/form-fields";
-import { email, required, validator } from "@ui/Forms/form-validations";
+import { FormWrapper } from "../Forms/form-wrapper";
+import { FormField } from "../Forms/form-fields";
+import { email, required, validator } from "../Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
 
 type formShape = {
