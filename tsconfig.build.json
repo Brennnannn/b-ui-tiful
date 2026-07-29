@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "moduleResolution": "bundler",
+    "module": "ESNext",
+    "noUncheckedIndexedAccess": false
+  }
+}

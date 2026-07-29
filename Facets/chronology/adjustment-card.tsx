@@ -1,4 +1,4 @@
-import { Card } from '../../ui/card';
+import { Card, CardProps } from '../../ui/card';
 
 export interface AdjustmentRenderVars {
     value: number | null;
@@ -13,16 +13,15 @@ export interface AdjustmentRenderVars {
     category_default: number;
 }
 
-interface AdjustmentCardProps {
+export interface AdjustmentCardProps extends Omit<CardProps, 'children'> {
     data?: AdjustmentRenderVars;
     children?: React.ReactNode | ((vars: AdjustmentRenderVars) => React.ReactNode);
-    className?: string;
 }
 
-export function AdjustmentCard({ data, children, className }: AdjustmentCardProps) {
+export function AdjustmentCard({ data, children, className, ...rest }: AdjustmentCardProps) {
     if (!data) {
         return (
-            <Card className="p-4 animate-pulse">
+            <Card className="p-4 animate-pulse" {...rest}>
                 <div className="h-4 w-1/4 rounded mb-2 bg-text/20" />
                 <div className="h-6 w-1/2 rounded mb-2 bg-trim/30" />
                 <div className="h-4 w-3/4 rounded bg-text/20" />
@@ -35,7 +34,7 @@ export function AdjustmentCard({ data, children, className }: AdjustmentCardProp
         : children;
 
     return (
-        <Card className={className}>
+        <Card className={className} {...rest}>
             {renderedChildren}
         </Card>
     );

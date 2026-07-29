@@ -1,6 +1,6 @@
 import { InputHTMLAttributes, SelectHTMLAttributes, useContext, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { FieldPath, FormContext, FormContextType } from "./form-wrapper";
+import { FieldPath, FormContext } from "./form-wrapper";
 import { required } from "./form-validations";
 import { Info } from "lucide-react";
 

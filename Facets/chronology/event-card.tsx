@@ -1,6 +1,6 @@
 import { format, parseISO } from 'date-fns';
 import { twMerge } from 'tailwind-merge';
-import { ActivityCard, ActivityRenderVars } from './activity-card';
+import { ActivityCard, ActivityCardProps, ActivityRenderVars } from './activity-card';
 
 export type EventRenderVars = {
     name: string;
@@ -11,20 +11,16 @@ export type EventRenderVars = {
     is_graded: boolean;
 }
 
-type EventCardProps = {
-    name?: string;
-    description?: string;
-    color?: string;
+export interface EventCardProps extends Omit<ActivityCardProps, 'children'> {
     start?: string;
     finish?: string;
     is_graded?: boolean;
-    className?: string;
     children?: React.ReactNode | ((vars: EventRenderVars) => React.ReactNode);
 }
 
-export function EventCard({ name, description, color, start, finish, is_graded = false, children, className }: EventCardProps) {
+export function EventCard({ name, description, color, start, finish, is_graded = false, children, className, ...rest }: EventCardProps) {
     return (
-        <ActivityCard name={name} description={description} color={color} className={twMerge("border-b rounded-md shadow-md", className)}>
+        <ActivityCard name={name} description={description} color={color} className={twMerge("border-b rounded-md shadow-md", className)} {...rest}>
             {(actVars: ActivityRenderVars) => {
                 const merged: EventRenderVars = { ...actVars, start, finish, is_graded };
 

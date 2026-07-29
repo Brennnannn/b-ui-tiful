@@ -8,7 +8,7 @@ interface SearchResultsProps {
     headers: string[];
     children: React.ReactNode;
     colSpan?: number;
-    range?: number[];
+    range?: [number, number];
     overflow?: boolean;
 }
 
@@ -129,8 +129,8 @@ const pageSize = 10;
 
 interface PaginationProps {
     total: number;
-    range: number[];
-    setRange: (range: number[]) => void;
+    range: [number, number];
+    setRange: (range: [number, number]) => void;
 }
 
 
@@ -141,7 +141,7 @@ interface PaginationProps {
  *
  * @param {number} total - Total number of items across all pages
  * @param {number[]} range - Current inclusive `[low, high]` indices
- * @param {(range: number[]) => void} setRange - Updates the active range
+ * @param {(range: [number, number]) => void} setRange - Updates the active range
  *
  * @example
  * ```tsx

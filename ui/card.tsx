@@ -16,6 +16,8 @@ import { twMerge } from "tailwind-merge";
  * ```
  */
 
+export type CardProps = React.HTMLAttributes<HTMLDivElement>;
+
 export function Card({
   className,
   ...props

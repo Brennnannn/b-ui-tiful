@@ -1,4 +1,4 @@
-import { ActivityCard, ActivityRenderVars } from './activity-card';
+import { ActivityCard, ActivityCardProps, ActivityRenderVars } from './activity-card';
 
 export interface ScheduleItemRenderVars {
     name: string;
@@ -8,19 +8,15 @@ export interface ScheduleItemRenderVars {
     finish: string;
 }
 
-interface ScheduleItemCardProps {
-    name?: string;
-    description?: string;
-    color?: string;
+export interface ScheduleItemCardProps extends Omit<ActivityCardProps, 'children'> {
     start?: string;
     finish?: string;
     children?: React.ReactNode | ((vars: ScheduleItemRenderVars) => React.ReactNode);
-    className?: string;
 }
 
-export function ScheduleItemCard({ name, description, color, start, finish, children, className }: ScheduleItemCardProps) {
+export function ScheduleItemCard({ name, description, color, start, finish, children, className, ...rest }: ScheduleItemCardProps) {
     return (
-        <ActivityCard name={name} description={description} color={color} className={className}>
+        <ActivityCard name={name} description={description} color={color} className={className} {...rest}>
             {(actVars: ActivityRenderVars) => {
                 const merged: ScheduleItemRenderVars = {
                     ...actVars,

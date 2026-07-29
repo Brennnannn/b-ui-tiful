@@ -1,6 +1,5 @@
 import React from "react";
 import { startOfMonth, endOfMonth, eachDayOfInterval, getDay, format } from "date-fns";
-import { screenSizeCtx } from "../context/bearContext";
 
 
 interface CalendarDayProps {
@@ -25,7 +24,6 @@ interface CalendarDayProps {
  */
 
 export function CalendarDay({ date, children }: CalendarDayProps) {
-    const size = screenSizeCtx();
     const monthStart = startOfMonth(date);
     const monthEnd = endOfMonth(date);
     const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });

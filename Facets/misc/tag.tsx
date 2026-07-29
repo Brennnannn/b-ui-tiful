@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import React from 'react';
 
 /**
  * Renders a rounded pill tag from explicit text and color props (no Supabase fetch).
