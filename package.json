@@ -38,7 +38,6 @@
     "@repo/typescript-config": "workspace:*"
   },
   "peerDependencies": {
-    "@supabase/supabase-js": "^2.39.7",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.0.0"
