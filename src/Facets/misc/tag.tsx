@@ -1,5 +1,3 @@
-import { useState } from 'react';
-
 /**
  * Renders a rounded pill tag from explicit text and color props (no Supabase fetch).
  * When `color` is a 7-character hex string, the background is set to the color at 12% opacity

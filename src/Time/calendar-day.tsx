@@ -1,6 +1,5 @@
 import React from "react";
 import { startOfMonth, endOfMonth, eachDayOfInterval, getDay, format } from "date-fns";
-import { screenSizeCtx } from "@ui/context/bearContext";
 
 
 interface CalendarDayProps {
@@ -11,7 +10,7 @@ interface CalendarDayProps {
 /**
  * Renders a 7-column monthly grid, offsetting the first cell to the correct weekday.
  * Children are distributed one-per-day in order; days with no child render as empty cells.
- * Adapts cell height between mobile and larger screens via `screenSizeCtx`.
+ * Adapts cell height between mobile and larger screens via responsive classes.
  *
  * @param {Date} date - Any date within the month to display
  * @param {React.ReactNode} [children] - One element per day; index 0 maps to the 1st of the month
@@ -25,7 +24,6 @@ interface CalendarDayProps {
  */
 
 export function CalendarDay({ date, children }: CalendarDayProps) {
-    const size = screenSizeCtx();
     const monthStart = startOfMonth(date);
     const monthEnd = endOfMonth(date);
     const daysInMonth = eachDayOfInterval({ start: monthStart, end: monthEnd });
