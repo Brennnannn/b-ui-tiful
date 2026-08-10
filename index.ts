@@ -42,5 +42,6 @@ export * from './Forms/form-wrapper';
 export * from './Forms/form-validations';
 
 export * from './Nav/nav-item';
-export * from './Nav/sub-nav';
-export * from './Nav/horizontal-nav';
+export * from './Nav/side-nav-item';
+export * from './Nav/mobile-nav-toggle';
+export * from './Nav/top-nav-item';
