@@ -2,6 +2,7 @@ import { format, addMonths, isBefore, isAfter, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button, Card } from "@bear-behavior/ui";
 import { screenSizeCtx } from "../context/bearContext";
+import { SIZE } from "../constants";
 
 interface CalendarMonthProps {
     /** The currently selected month (any date within the month). */
@@ -40,7 +41,7 @@ export function CalendarMonth({
     minDate,
     maxDate,
 }: CalendarMonthProps) {
-    const size = screenSizeCtx();
+    const { size } = screenSizeCtx();
     const currentMonth = startOfMonth(date);
     const effectiveMax = maxDate ? startOfMonth(maxDate) : undefined;
     const effectiveMin = minDate ? startOfMonth(minDate) : undefined;
@@ -64,7 +65,7 @@ export function CalendarMonth({
     };
 
     return (
-        <Card className={`p-2 ${size < 1 ? 'w-full justify-between' : ''} flex items-center space-x-2`}>
+        <Card className={`p-2 ${size < SIZE.SM ? 'w-full justify-between' : ''} flex items-center space-x-2`}>
             <Button
                 onClick={handlePreviousMonth}
                 disabled={!canGoPrev}

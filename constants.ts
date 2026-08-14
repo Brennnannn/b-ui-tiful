@@ -1,19 +1,29 @@
 export const BREAKPOINTS = {
-    xs: 620,
-    sm: 770,
-    md: 1280,
-    lg: 1536,
-    xl: 1920,
+    sm: 640,
+    md: 768,
+    lg: 1024,
+    xl: 1280,
+    '2xl': 1536,
 } as const;
 
 export type BreakpointKey = keyof typeof BREAKPOINTS;
 
-export const getTailwindBreakpoints = (): Record<string, string> => {
-    return Object.entries(BREAKPOINTS).reduce<Record<string, string>>(
-        (acc, [key, value]) => {
-            acc[key] = `${value}px`;
-            return acc;
-        },
-        {},
-    );
-};
+/**
+ * Named, ordered screen-size tiers. Backed by plain numbers, so every existing
+ * `<`/`<=`/`>`/`>=` comparison against `size` keeps working unchanged — this just
+ * gives the magic numbers a readable name instead of introducing new comparison logic.
+ *
+ * @example
+ * ```ts
+ * const { size } = screenSizeCtx();
+ * if (size < SIZE.SM) { ... } // below sm breakpoint
+ * ```
+ */
+export const SIZE = {
+    BASE: 0,
+    SM: 1,
+    MD: 2,
+    LG: 3,
+    XL: 4,
+    XXL: 5,
+} as const;

@@ -38,7 +38,7 @@ export function TagFull({ text, color, children }: TagFullProps) {
 
     return (
         <div
-            className="flex flex-row px-2 sm:px-3 py-0 sm:py-1 rounded-full text-xs sm:text-sm font-medium shadow items-center"
+            className="flex flex-row px-2 sm:px-3 py-1 rounded-full text-xs sm:text-sm font-medium shadow items-center"
             style={style}
         >
             {text} {children}

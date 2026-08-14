@@ -1,6 +1,7 @@
 import { cloneElement, isValidElement, ReactElement } from "react";
 import { Link } from "react-router-dom";
 import { screenSizeCtx } from "../context/bearContext";
+import { SIZE } from "../constants";
 
 export type NavItemData = {
     label: string;
@@ -23,7 +24,7 @@ export type NavItemData = {
  * ```
  */
 export function NavItem({ item }: { item: NavItemData }) {
-    const size = screenSizeCtx();
+    const { size } = screenSizeCtx();
     const { link, label, icon, onClick } = item;
 
     const className = "flex flex-col sm:flex-row items-center px-3 my-2 rounded-md text-xs sm:text-sm justify-center font-medium text-text hover:bg-hover-1 transition-colors";
@@ -36,7 +37,7 @@ export function NavItem({ item }: { item: NavItemData }) {
                     : icon}
             </div>
 
-            {size > 1 &&
+            {size > SIZE.SM &&
                 <div className='sm:ml-2'>
                     {label}
                 </div>

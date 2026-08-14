@@ -1,6 +1,7 @@
 import { Card } from '../../ui/card';
 import { ProfilePicture } from './profile-picture';
 import { headerBumpCtx, screenSizeCtx } from '../../context/bearContext';
+import { SIZE } from '../../constants';
 
 type ProfileCardFullProps = {
     firstName: string;
@@ -23,7 +24,7 @@ export function ProfileCardFull({
     profileImage,
     setProfileImage,
 }: ProfileCardFullProps) {
-    const size = screenSizeCtx();
+    const { size } = screenSizeCtx();
     const headerBump = headerBumpCtx(true);
 
     let imageUrl: string | undefined;
@@ -34,7 +35,7 @@ export function ProfileCardFull({
     }
 
     return (
-        <Card className={`${size < 1 ? headerBump : ''} flex flex-row rounded-lg items-start sm:w-[26rem]`}>
+        <Card className={`${size < SIZE.SM ? headerBump : ''} flex flex-row rounded-lg items-start sm:w-[26rem]`}>
             <div className='flex items-center justify-center p-2 self-center'>
                 <ProfilePicture
                     imageUrl={imageUrl}
