@@ -57,15 +57,15 @@ export function Frame({ className, format = "full", ...props }: frameProps) {
             break;
         case "full":
             innerStyle = "h-full";
-            outerStyle = "";
+            outerStyle = "h-full";
             break;
         case "cornered-start":
-            innerStyle = `h-full pl-4 pt-2 sm:pl-4 sm:pt-4 lg:pl-16 lg:pt-8 ${hasParentFrame ? "!p-0" : ""}`;
-            outerStyle = "";
+            innerStyle = `h-full pl-2 pt-2 sm:pl-4 sm:pt-4 lg:pl-8 lg:pt-8 ${hasParentFrame ? "!p-0" : ""}`;
+            outerStyle = "h-full";
             break;
         case "cornered-end":
             innerStyle = `h-full pr-2 pb-2 sm:pr-4 sm:pb-4 lg:pr-8 lg:pb-8`;
-            outerStyle = "";
+            outerStyle = "h-full";
             break;
         case "horizontal":
             return <HorizontalScroller {...props} />;
@@ -93,7 +93,7 @@ export function Frame({ className, format = "full", ...props }: frameProps) {
  * them to horizontal scroll, enabling trackpad-style navigation on overflow content.
  * Wraps children in a `Frame format="cornered-end"` for consistent padding.
  *
- * @param {string} [className] - Additional classes merged onto the scroll container
+ * @param {string} [className] - Additional classes merged onto the scrolling element itself (not the outer frame) — e.g. scroll-snap utilities
  * @param {React.ReactNode} [children] - Content that may overflow horizontally
  *
  * @example
@@ -130,14 +130,13 @@ export function HorizontalScroller({
     }, []);
 
     return (
-        <Frame
-            format="cornered-end"
-            className={twMerge("h-full min-w-0", className)}
-            {...props}
-        >
+        <Frame format="cornered-end" className="h-full min-w-0" {...props}>
             <div
                 ref={ref}
-                className="flex flex-row h-full w-full gap-4 overflow-x-auto overflow-y-hidden min-w-0"
+                className={twMerge(
+                    "flex flex-row h-full w-full gap-4 overflow-x-auto overflow-y-hidden min-w-0",
+                    className,
+                )}
             >
                 {children}
             </div>
