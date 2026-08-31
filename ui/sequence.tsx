@@ -2,7 +2,13 @@ import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
 import { NavItemData } from "@bear-behavior/ui";
 
-export type SequenceItem = Omit<NavItemData, 'children' | 'onClick'>;
+export type SequenceItem = Omit<
+    //Set as link variant w/ link optional
+    Extract<NavItemData, { type: "link" }>,
+    "type" | "link"
+> & {
+    link?: string;
+};
 
 type SequenceProps = {
     items: SequenceItem[];
@@ -29,20 +35,22 @@ export function Sequence({ items }: SequenceProps) {
     return (
         <div className="flex flex-row justify-between">
             {items.map((item, index) => (
-                <div key={`${item.label}-${index}`} className="flex items-center">
-                    <Link
-                        to={item.link ?? item.label.toLowerCase().trim()}
-                    >
+                <div
+                    key={`${item.label}-${index}`}
+                    className="flex items-center"
+                >
+                    <Link to={item.link ?? item.label.toLowerCase().trim()}>
                         <div className="group flex items-center px-2 py-1 text-center transition-all">
-                            <span className="group-hover:underline">{item.label}</span>
+                            <span className="group-hover:underline">
+                                {item.label}
+                            </span>
                         </div>
                     </Link>
                     {index < items.length - 1 && (
                         <ChevronRight className="text-text-muted" />
                     )}
                 </div>
-            ))
-            }
+            ))}
         </div>
-    )
+    );
 }

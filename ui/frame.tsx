@@ -57,15 +57,15 @@ export function Frame({ className, format = "full", ...props }: frameProps) {
             break;
         case "full":
             innerStyle = "h-full";
-            outerStyle = "h-full";
+            outerStyle = "flex-1 min-h-0";
             break;
         case "cornered-start":
             innerStyle = `h-full pl-2 pt-2 sm:pl-4 sm:pt-4 lg:pl-8 lg:pt-8 ${hasParentFrame ? "!p-0" : ""}`;
-            outerStyle = "h-full";
+            outerStyle = "flex-1 min-h-0";
             break;
         case "cornered-end":
             innerStyle = `h-full pr-2 pb-2 sm:pr-4 sm:pb-4 lg:pr-8 lg:pb-8`;
-            outerStyle = "h-full";
+            outerStyle = "flex-1 min-h-0";
             break;
         case "horizontal":
             return <HorizontalScroller {...props} />;
