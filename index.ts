@@ -34,6 +34,7 @@ export * from './Auth/sign-in';
 export * from './Auth/sign-up';
 export * from './Auth/forgot-password';
 export * from './Auth/reset-password';
+export * from './Auth/provide-code';
 export * from './Auth/error-page';
 
 export * from './Forms/form-fields';
