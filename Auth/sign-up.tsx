@@ -34,7 +34,7 @@ type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
  * @example
  * ```tsx
  * <SignUp
- *   onSubmit={(form) => handleSignUp(supabase, form, { profileUrl: `${url}/functions/v1/create-user` })}
+ *   onSubmit={(form) => handleSignUp(supabase, form)}
  *   onSuccess={() => navigate('/sign-in')}
  * />
  * ```
