@@ -26,7 +26,7 @@ export function ListCard({ head, children }: ListCardProps) {
     const items = React.Children.toArray(children)
 
     return (
-        <Card className="flex flex-col sm:flex-shrink-0 w-full sm:w-72 sm:h-[32rem] overflow-hidden ">
+        <Card className="flex flex-col sm:flex-shrink-0 w-full sm:w-72 sm:h-[32rem] sm:max-h-full overflow-hidden">
             {head && <>{head}</>}
             <div className="flex flex-1 flex-col min-h-0 overflow-y-auto scrollbar-hide gap-1 pt-2">
                 {items.length > 0 ?

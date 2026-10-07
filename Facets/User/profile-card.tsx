@@ -1,7 +1,7 @@
-import { Card } from '../../ui/card';
-import { ProfilePicture } from './profile-picture';
-import { headerBumpCtx, screenSizeCtx } from '../../context/bearContext';
-import { SIZE } from '../../constants';
+import { Card } from "../../ui/card";
+import { ProfilePicture } from "./profile-picture";
+import { headerBumpCtx, screenSizeCtx } from "../../context/bearContext";
+import { SIZE } from "../../constants";
 
 type ProfileCardFullProps = {
     firstName: string;
@@ -30,16 +30,18 @@ export function ProfileCardFull({
     let imageUrl: string | undefined;
     if (profileImage instanceof File) {
         imageUrl = URL.createObjectURL(profileImage);
-    } else if (typeof profileImage === 'string') {
+    } else if (typeof profileImage === "string") {
         imageUrl = profileImage;
     }
 
     return (
-        <Card className={`${size < SIZE.SM ? headerBump : ''} flex flex-row rounded-lg items-start sm:w-[26rem]`}>
-            <div className='flex items-center justify-center p-2 self-center'>
+        <Card
+            className={`${size < SIZE.SM ? headerBump : ""} flex flex-row rounded-lg items-start sm:w-[26rem]`}
+        >
+            <div className="flex items-center justify-center p-2 self-center">
                 <ProfilePicture
                     imageUrl={imageUrl}
-                    size='md'
+                    size="md"
                     readonly={imageReadOnly}
                     setImageUrl={setProfileImage}
                 />
@@ -56,15 +58,23 @@ export function ProfileCardFull({
                             {tags}
                         </div>
                     ) : (
-                        <span className={`italic ${
-                            !showTags && role === 'client' ? 'text-text-muted' :
-                            role === 'staff' ? 'text-staff' :
-                            role === 'admin' ? 'text-admin' :
-                            role === 'both' ? 'text-both' : ''
-                        }`}>
-                            {role || 'client'}
+                        <span
+                            className={`italic ${
+                                !showTags && role === "client"
+                                    ? "text-text-muted"
+                                    : role === "staff"
+                                      ? "text-staff"
+                                      : role === "admin"
+                                        ? "text-admin"
+                                        : role === "both"
+                                          ? "text-both"
+                                          : ""
+                            }`}
+                        >
+                            {role || "client"}
                         </span>
                     )}
+                    {/* SLOTUI - make previous conditional on slot appearing */}
                 </div>
             </div>
         </Card>
