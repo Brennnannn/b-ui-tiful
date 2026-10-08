@@ -6,23 +6,31 @@ import { SIZE } from "../../constants";
 type ProfileCardFullProps = {
     firstName: string;
     lastName: string;
-    tags?: React.ReactNode[];
-    showTags?: boolean;
     imageReadOnly?: boolean;
-    role?: string;
     profileImage?: File | string | null;
     setProfileImage?: (file: File | string | null) => void;
+    children?: React.ReactNode;
 };
 
+/**
+ * A profile card: the picture beside a fixed-height name row, with `children` under the name
+ * (a role line, tags, an integration's slot). The card grows vertically with what's under the
+ * name, never horizontally; the picture stays top-aligned beside the name.
+ *
+ * @example
+ * ```tsx
+ * <ProfileCardFull firstName="Ada" lastName="Lovelace">
+ *   <span className="italic">client</span>
+ * </ProfileCardFull>
+ * ```
+ */
 export function ProfileCardFull({
     firstName,
     lastName,
-    tags,
-    showTags = false,
     imageReadOnly = false,
-    role,
     profileImage,
     setProfileImage,
+    children,
 }: ProfileCardFullProps) {
     const { size } = screenSizeCtx();
     const headerBump = headerBumpCtx(true);
@@ -38,7 +46,7 @@ export function ProfileCardFull({
         <Card
             className={`${size < SIZE.SM ? headerBump : ""} flex flex-row rounded-lg items-start sm:w-[26rem]`}
         >
-            <div className="flex items-center justify-center p-2 self-center">
+            <div className="flex items-center justify-center p-2 self-start">
                 <ProfilePicture
                     imageUrl={imageUrl}
                     size="md"
@@ -46,35 +54,14 @@ export function ProfileCardFull({
                     setImageUrl={setProfileImage}
                 />
             </div>
-            <div className="flex flex-col w-full ml-2 mr-2 sm:ml-4 sm:mr-4 h-16 sm:h-20 overflow-hidden">
-                <div className="flex-1 min-w-0 flex border-b border-trim items-end sm:h-1/2 sm:min-h-[2.5rem]">
-                    <span className="text-sm text-text sm:text-lg font-semibold block whitespace-nowrap">
+            <div className="flex flex-col w-full min-w-0 ml-2 mr-2 sm:ml-4 sm:mr-4 min-h-16 sm:min-h-20">
+                <div className="h-8 sm:h-10 min-w-0 flex border-b border-trim items-end shrink-0">
+                    <span className="text-sm text-text sm:text-lg font-semibold block whitespace-nowrap overflow-hidden text-ellipsis">
                         {firstName} {lastName}
                     </span>
                 </div>
-                <div className="sm:h-1/2 sm:min-h-[2.5rem] flex flex-1 flex-col justify-center">
-                    {showTags && tags && tags.length > 0 ? (
-                        <div className="max-h-12 overflow-y-auto scrollbar-hide flex flex-wrap gap-2 pt-1 pb-1">
-                            {tags}
-                        </div>
-                    ) : (
-                        <span
-                            className={`italic ${
-                                !showTags && role === "client"
-                                    ? "text-text-muted"
-                                    : role === "staff"
-                                      ? "text-staff"
-                                      : role === "admin"
-                                        ? "text-admin"
-                                        : role === "both"
-                                          ? "text-both"
-                                          : ""
-                            }`}
-                        >
-                            {role || "client"}
-                        </span>
-                    )}
-                    {/* SLOTUI - make previous conditional on slot appearing */}
+                <div className="flex flex-1 flex-col justify-center gap-1 py-1">
+                    {children}
                 </div>
             </div>
         </Card>
