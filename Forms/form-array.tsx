@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect } from "react";
 import { FormField } from "./form-fields";
-import { FormFullContext } from "./form-wrapper";
+import { useFormFull } from "./form-wrapper";
 import { Button } from "../ui/button";
 import { X } from "lucide-react";
 
-interface ArrayFieldContextValue {
+type ArrayFieldContextValue = {
     getFieldPath: (fieldName: string) => string;
-}
+};
 
 const ArrayFieldContext = createContext<ArrayFieldContextValue | null>(null);
 
-interface FormArrayProps<TItem extends Record<string, any>> {
+type FormArrayProps<TItem extends object> = {
     fieldName: string;
     children: React.ReactNode;
     createItem: () => TItem;
@@ -20,7 +20,7 @@ interface FormArrayProps<TItem extends Record<string, any>> {
     itemHeader?: (index: number) => React.ReactNode;
     addLabel?: string;
     removeLabel?: string;
-}
+};
 
 /**
  * Renders a dynamic list of repeated form item groups backed by an array field in `FormWrapper`.
@@ -44,7 +44,7 @@ interface FormArrayProps<TItem extends Record<string, any>> {
  * </FormArray>
  * ```
  */
-export function FormArray<TItem extends Record<string, any>>({
+export function FormArray<TItem extends object>({
     fieldName,
     children,
     createItem,
@@ -54,13 +54,7 @@ export function FormArray<TItem extends Record<string, any>>({
     itemHeader,
     addLabel = "Add",
 }: FormArrayProps<TItem>) {
-    const formContext = useContext(FormFullContext);
-
-    if (!formContext) {
-        throw new Error("FormArray must be used within a FormWrapper");
-    }
-
-    const { getFormField, insertArrayItem, removeArrayItem } = formContext;
+    const { getFormField, insertArrayItem, removeArrayItem } = useFormFull<Record<string, unknown>>();
 
     const items = getFormField(fieldName) as TItem[] | undefined;
     const normalizedItems = Array.isArray(items) ? items : [];
@@ -72,7 +66,7 @@ export function FormArray<TItem extends Record<string, any>>({
         for (let i = normalizedItems.length; i < minimumItems; i++) {
             insertArrayItem(fieldName, createItem());
         }
-    }, [createItem, fieldName, insertArrayItem, minimumItems]);
+    }, [createItem, fieldName, insertArrayItem, minimumItems, normalizedItems.length]);
 
     return (
         <div className={className ?? "flex flex-col gap-4"}>
@@ -105,9 +99,9 @@ export function FormArray<TItem extends Record<string, any>>({
     )
 }
 
-interface ArrayFieldProps extends React.ComponentProps<typeof FormField> {
+type ArrayFieldProps = Omit<React.ComponentProps<typeof FormField<Record<string, unknown>>>, "fieldName"> & {
     fieldName: string;
-}
+};
 
 /**
  * A `FormField` variant for use inside a `FormArray` item.

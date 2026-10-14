@@ -1,7 +1,7 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
+import { FormWrapper, useFormFull } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { eq, required, validator } from "../Forms/form-validations";
 
@@ -57,11 +57,8 @@ export function ResetPassword({ requirements, onSubmit, onSuccess }: ResetPasswo
 }
 
 function ResetPasswordFields({ error, requirements }: ResetPasswordFieldsProps) {
-    const formContext = useContext(FormFullContext);
-    if (!formContext) {
-        throw new Error("ResetPasswordFields must be used within a FormWrapper");
-    }
-    const password = String(formContext.form.password ?? "");
+    const { form } = useFormFull<{ password: string; confirm: string }>();
+    const password = form.password;
 
     return (
         <AuthBase title="Update Password" error={error} forgotPassword={false} signUp={false}>

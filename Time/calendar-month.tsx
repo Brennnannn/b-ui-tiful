@@ -1,7 +1,7 @@
 import { format, addMonths, isBefore, isAfter, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button, Card } from "@bear-behavior/ui";
-import { screenSizeCtx } from "../context/bearContext";
+import { useScreenSizeCtx } from "../context/bearContext";
 import { SIZE } from "../constants";
 
 interface CalendarMonthProps {
@@ -41,7 +41,7 @@ export function CalendarMonth({
     minDate,
     maxDate,
 }: CalendarMonthProps) {
-    const { size } = screenSizeCtx();
+    const { size } = useScreenSizeCtx();
     const currentMonth = startOfMonth(date);
     const effectiveMax = maxDate ? startOfMonth(maxDate) : undefined;
     const effectiveMin = minDate ? startOfMonth(minDate) : undefined;

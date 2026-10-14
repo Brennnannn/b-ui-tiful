@@ -15,7 +15,7 @@ export type BreakpointKey = keyof typeof BREAKPOINTS;
  *
  * @example
  * ```ts
- * const { size } = screenSizeCtx();
+ * const { size } = useScreenSizeCtx();
  * if (size < SIZE.SM) { ... } // below sm breakpoint
  * ```
  */

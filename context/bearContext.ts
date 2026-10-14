@@ -8,7 +8,7 @@ type ScreenSizeValue = {
 
 type BearProviderProps<TContextValue> = {
     value: TContextValue;
-    children: ReactNode;
+    children?: ReactNode;
     context: Context<TContextValue | null>;
 }
 
@@ -82,10 +82,10 @@ export function useScreenSize(): number {
 }
 
 /**
- * Publishes the current screen size breakpoint as `{ size: number }` to `screenSizeCtx()` consumers.
+ * Publishes the current screen size breakpoint as `{ size: number }` to `useScreenSizeCtx()` consumers.
  *
  * @param {number} size - Breakpoint value (0 = mobile, 1 = sm, 2 = md, etc.)
- * @param {React.ReactNode} children - Components that call `screenSizeCtx()`
+ * @param {React.ReactNode} children - Components that call `useScreenSizeCtx()`
  *
  * @example
  * ```tsx
@@ -97,17 +97,16 @@ export function useScreenSize(): number {
 export function BearSizeProvider({ size, children }: BearSizeProviderProps) {
     return createElement(BearProvider<ScreenSizeValue>, {
         value: { size },
-        children,
         context: screenSizeContext,
-    })
+    }, children)
 }
 
 /**
  * Publishes a CSS margin class string (e.g. `"ml-14"`) used to offset content below a fixed header.
- * Consumed by `headerBumpCtx()`.
+ * Consumed by `useHeaderBumpCtx()`.
  *
  * @param {string} headerBump - Tailwind margin class to apply below the fixed header (e.g. `"ml-14"`)
- * @param {React.ReactNode} children - Components that call `headerBumpCtx()`
+ * @param {React.ReactNode} children - Components that call `useHeaderBumpCtx()`
  *
  * @example
  * ```tsx
@@ -119,12 +118,11 @@ export function BearSizeProvider({ size, children }: BearSizeProviderProps) {
 export function BearHeaderBumpProvider({ headerBump, children }: BearHeaderBumpProviderProps) {
     return createElement(BearProvider<string>, {
         value: headerBump,
-        children,
         context: headerBumpContext,
-    })
+    }, children)
 }
 
-function bearCtx<TValue>(
+function useBearCtx<TValue>(
     context: Context<TValue | null>,
     errorMessage: string,
     optional = false,
@@ -149,11 +147,11 @@ function bearCtx<TValue>(
  *
  * @example
  * ```ts
- * const { size } = screenSizeCtx(); // 0 = mobile, 1 = sm, 2+ = larger
+ * const { size } = useScreenSizeCtx(); // 0 = mobile, 1 = sm, 2+ = larger
  * ```
  */
-export function screenSizeCtx() {
-    return bearCtx(screenSizeContext, 'Component requires screen size context')
+export function useScreenSizeCtx() {
+    return useBearCtx(screenSizeContext, 'Component requires screen size context')
 }
 
 /**
@@ -164,9 +162,9 @@ export function screenSizeCtx() {
  *
  * @example
  * ```ts
- * const bump = headerBumpCtx(true); // "" if no provider
+ * const bump = useHeaderBumpCtx(true); // "" if no provider
  * ```
  */
-export function headerBumpCtx(optional = false) {
-    return bearCtx(headerBumpContext, 'Component requires header bump context', optional, '')
+export function useHeaderBumpCtx(optional = false) {
+    return useBearCtx(headerBumpContext, 'Component requires header bump context', optional, '')
 }

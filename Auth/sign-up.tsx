@@ -1,7 +1,7 @@
-import { useContext, useState } from "react";
+import { useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
-import { FormFullContext, FormWrapper } from "../Forms/form-wrapper";
+import { FormWrapper, useFormFull } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { email, eq, minLength, required, validator } from "../Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
@@ -68,11 +68,8 @@ export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = tr
 }
 
 function SignUpFields({ forgotPassword = true, signIn = true, error }: SignUpFieldsProps) {
-    const formContext = useContext(FormFullContext);
-    if (!formContext) {
-        throw new Error("SignUpFields must be used within a FormWrapper");
-    }
-    const password = String(formContext.form.password ?? "");
+    const { form } = useFormFull<signUpFormShape>();
+    const password = form.password;
 
     return (
         <AuthBase title="Create Account" forgotPassword={forgotPassword} signUp={false} signIn={signIn} error={error}>

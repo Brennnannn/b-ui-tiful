@@ -104,7 +104,7 @@ export const url = (value: inputValue) => {
     // At least one dot that is not the first or last character,
     // and only URL-safe characters.
     const text = String(value);
-    const urlRegex = /^(?=.*\.)(?!.+\.$)(?!\.)[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+$/;
+    const urlRegex = /^(?=.*\.)(?!.+\.$)(?!\.)[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]+$/;
     if (!urlRegex.test(text)) return ["Please enter a valid URL"];
     return undefined;
 }

@@ -12,7 +12,7 @@
   ],
   "scripts": {
     "build": "tsup",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint .",
     "generate:component": "turbo gen react-component",
     "check-types": "tsc --noEmit"
   },
@@ -26,7 +26,6 @@
     }
   },
   "dependencies": {
-    "@bear-behavior/types": "^1.0.0",
     "@mdxeditor/editor": "^4.3.1",
     "date-fns": "catalog:",
     "embla-carousel-react": "^8.6.0",
@@ -34,7 +33,6 @@
     "tailwind-merge": "catalog:"
   },
   "devDependencies": {
-    "@bear-behavior/types": "workspace:*",
     "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*"
   },

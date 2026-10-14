@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@bear-behavior/ui";
 
@@ -37,10 +37,6 @@ type SearchHeaderProps = {
 export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false }: SearchHeaderProps) {
     const [loading, setLoading] = useState(false);
 
-    useEffect(() => {
-        handleSearch();
-    }, []);
-
     const handleSearch = async () => {
         if (loading) return;
         setLoading(true);
@@ -50,6 +46,13 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
             setLoading(false);
         }
     };
+
+    // The initial load: search once on mount with whatever the query and handler are then
+    const searchOnMount = useEffectEvent(() => { handleSearch(); });
+
+    useEffect(() => {
+        searchOnMount();
+    }, []);
 
     return (
         <div className="flex gap-2">

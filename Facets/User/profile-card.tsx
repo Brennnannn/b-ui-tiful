@@ -1,6 +1,6 @@
 import { Card } from "../../ui/card";
 import { ProfilePicture } from "./profile-picture";
-import { headerBumpCtx, screenSizeCtx } from "../../context/bearContext";
+import { useHeaderBumpCtx, useScreenSizeCtx } from "../../context/bearContext";
 import { SIZE } from "../../constants";
 
 type ProfileCardFullProps = {
@@ -32,8 +32,8 @@ export function ProfileCardFull({
     setProfileImage,
     children,
 }: ProfileCardFullProps) {
-    const { size } = screenSizeCtx();
-    const headerBump = headerBumpCtx(true);
+    const { size } = useScreenSizeCtx();
+    const headerBump = useHeaderBumpCtx(true);
 
     let imageUrl: string | undefined;
     if (profileImage instanceof File) {

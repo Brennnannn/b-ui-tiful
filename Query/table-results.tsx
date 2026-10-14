@@ -150,11 +150,16 @@ interface PaginationProps {
  */
 
 export function SearchPagination({ total, range, setRange }: PaginationProps) {
-    React.useEffect(() => {
+    // A new total (a new search) goes back to the first page; range and setRange are read, not watched
+    const resetToFirstPage = React.useEffectEvent(() => {
         // For Supabase, range is inclusive: [low, high] = [0, 9] for first 10
         if (total > pageSize && (range[0] !== 0 || range[1] !== pageSize - 1)) {
             setRange([0, pageSize - 1]);
         }
+    });
+
+    React.useEffect(() => {
+        resetToFirstPage();
     }, [total]);
 
     // Only hide if total <= 10 AND on the first page

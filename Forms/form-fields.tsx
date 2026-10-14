@@ -1,6 +1,6 @@
 import { InputHTMLAttributes, SelectHTMLAttributes, useContext, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { FieldPath, FormContext } from "./form-wrapper";
+import { Path, FormContext } from "./form-wrapper";
 import { required } from "./form-validations";
 import { Info } from "lucide-react";
 
@@ -52,12 +52,12 @@ function useFieldBinding(fieldName: string, validation?: (value: inputValue) => 
     return { field, setField, errors, onBlur: () => setTouched(true) };
 }
 
-interface FieldLabelProps {
+type FieldLabelProps = {
     fieldNameString: string;
     label?: string;
     info?: string;
     required?: boolean;
-}
+};
 
 /** Internal label + optional info-icon row shared by every field component. Not exported. */
 function FieldLabel({ fieldNameString, label, info, required }: FieldLabelProps) {
@@ -76,13 +76,13 @@ function FieldLabel({ fieldNameString, label, info, required }: FieldLabelProps)
     );
 }
 
-interface FormFieldProps<TForm extends Record<string, any> = Record<string, any>> extends InputHTMLAttributes<HTMLInputElement> {
-    fieldName: FieldPath<TForm>;
+type FormFieldProps<TForm extends object = Record<string, unknown>> = InputHTMLAttributes<HTMLInputElement> & {
+    fieldName: Path<TForm>;
     label?: string;
     info?: string;
 
     validation?: (value: inputValue) => string[] | undefined;
-}
+};
 
 /**
  * A controlled input field that syncs with `FormWrapper` state.
@@ -90,7 +90,7 @@ interface FormFieldProps<TForm extends Record<string, any> = Record<string, any>
  * Runs validation after the field is first touched and on every subsequent change.
  * Renders a label with a required indicator (`*`) when a validation function is provided.
  *
- * @param {FieldPath<TForm>} fieldName - Dot-path key on the form state to bind to
+ * @param {Path<TForm>} fieldName - Dot-path key on the form state to bind to
  * @param {string} [label] - Display label; auto-derived from camelCase fieldName if omitted
  * @param {string} [info] - Tooltip text shown as an info icon next to the label
  * @param {(value: inputValue) => string[] | undefined} [validation] - Validation function; return error strings or undefined
@@ -103,7 +103,7 @@ interface FormFieldProps<TForm extends Record<string, any> = Record<string, any>
  * <FormField fieldName="notes" label="Notes" type="textarea" />
  * ```
  */
-export function FormField<TForm extends Record<string, any> = Record<string, any>>({ fieldName, label, validation, info, ...inputProps }: FormFieldProps<TForm>) {
+export function FormField<TForm extends object = Record<string, unknown>>({ fieldName, label, validation, info, ...inputProps }: FormFieldProps<TForm>) {
     const fieldNameString = String(fieldName);
     const { field, setField, errors, onBlur } = useFieldBinding(fieldNameString, validation);
 
@@ -119,7 +119,7 @@ export function FormField<TForm extends Record<string, any> = Record<string, any
                     placeholder={inputProps.placeholder}
                     className={twMerge(inputStyle, inputProps.className)}
                     rows={5}
-                    value={field}
+                    value={field ?? ''}
                     onChange={e => setField(e.target.value)}
                     onBlur={onBlur}
                 />
@@ -130,7 +130,7 @@ export function FormField<TForm extends Record<string, any> = Record<string, any
                     type={inputProps.type ?? "text"}
                     placeholder={inputProps.placeholder}
                     className={twMerge(inputStyle, inputProps.className)}
-                    value={field}
+                    value={field ?? ''}
                     onChange={e => setField(e.target.value)}
                     onBlur={onBlur}
                 />}
@@ -139,9 +139,9 @@ export function FormField<TForm extends Record<string, any> = Record<string, any
     )
 }
 
-interface ErrorHandlerProps {
+type ErrorHandlerProps = {
     messages?: string[];
-}
+};
 
 function ErrorHandler({ messages }: ErrorHandlerProps) {
     if (!messages || messages.length === 0) return null;
@@ -158,14 +158,14 @@ function ErrorHandler({ messages }: ErrorHandlerProps) {
  * A `FormField` pre-configured with `label="Title"` and `required` validation.
  * Accepts all other `FormField` props; `label` and `validation` are fixed.
  *
- * @param {FieldPath<TForm>} fieldName - Dot-path key on the form state for the title field
+ * @param {Path<TForm>} fieldName - Dot-path key on the form state for the title field
  *
  * @example
  * ```tsx
  * <TitleField fieldName="title" />
  * ```
  */
-export function TitleField<TForm extends Record<string, any> = Record<string, any>>({ ...props }: FormFieldProps<TForm>) {
+export function TitleField<TForm extends object = Record<string, unknown>>({ ...props }: FormFieldProps<TForm>) {
 
     return (
         <FormField
@@ -182,22 +182,22 @@ export type SelectOption = {
     value: string;
 };
 
-interface SelectFieldProps<TForm extends Record<string, any> = Record<string, any>> extends Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> {
-    fieldName: FieldPath<TForm>;
+type SelectFieldProps<TForm extends object = Record<string, unknown>> = Omit<SelectHTMLAttributes<HTMLSelectElement>, 'children'> & {
+    fieldName: Path<TForm>;
     label?: string;
     info?: string;
     options: SelectOption[];
     placeholder?: string;
 
     validation?: (value: inputValue) => string[] | undefined;
-}
+};
 
 /**
  * A controlled dropdown field that syncs with `FormWrapper` state, matching `FormField`'s
  * validation and error-display behavior (validates after first touch, then on every change).
  * Renders a label with a required indicator (`*`) when a validation function is provided.
  *
- * @param {FieldPath<TForm>} fieldName - Dot-path key on the form state to bind to
+ * @param {Path<TForm>} fieldName - Dot-path key on the form state to bind to
  * @param {SelectOption[]} options - Choices rendered as `<option>` elements
  * @param {string} [label] - Display label; auto-derived from camelCase fieldName if omitted
  * @param {string} [info] - Tooltip text shown as an info icon next to the label
@@ -215,7 +215,7 @@ interface SelectFieldProps<TForm extends Record<string, any> = Record<string, an
  * />
  * ```
  */
-export function SelectField<TForm extends Record<string, any> = Record<string, any>>({ fieldName, label, validation, info, options, placeholder, ...selectProps }: SelectFieldProps<TForm>) {
+export function SelectField<TForm extends object = Record<string, unknown>>({ fieldName, label, validation, info, options, placeholder, ...selectProps }: SelectFieldProps<TForm>) {
     const fieldNameString = String(fieldName);
     const { field, setField, errors, onBlur } = useFieldBinding(fieldNameString, validation);
 

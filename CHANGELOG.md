@@ -8,8 +8,19 @@
 - The navigation components moved out of `ui`: `HorizontalNav`, `HorizontalNavItem`,
   `NavItem`/`NavItemProps`, `SubNav`, `SubNavItem` and `SubNavMenu` are removed. The nav
   data types `NavItemData`, `navNode`, `navLink` and `navAction` remain.
-- `useHeaderBump` and `getTailwindBreakpoints` are removed. Use `headerBumpCtx()` and
-  `screenSizeCtx()`/`useScreenSize()`, comparing against the new `SIZE` tiers.
+- `useHeaderBump` and `getTailwindBreakpoints` are removed. Read the context with
+  `useHeaderBumpCtx()` and `useScreenSizeCtx()`, comparing against the new `SIZE` tiers;
+  `useScreenSize()` measures the window for `BearSizeProvider`. (The readers are named
+  `use…` so the React hooks lint rules check their call sites.)
+- Forms are typed by the form's fields type. `FormFullContext` is no longer exported: read the
+  form with `useFormFull<TForm>()`, passing the type the `FormWrapper` was given (so
+  `useContext(FormFullContext)!` becomes `useFormFull<ClientFields>()`, and `form as X` casts go
+  away). `form` is `TForm`, and `getFormField`/`setFormField`/`insertArrayItem` check the path
+  and value against it (`Path<TForm>`/`PathValue<TForm, P>`, array indexes included, e.g.
+  `notes.${number}.content`). `useFormFull` throws outside a `FormWrapper` instead of returning
+  `null`. `FieldPath` is replaced by `Path`. The generic constraints on `FormWrapper`,
+  `FormField`, `TitleField`, `SelectField` and `FormArray` are now `object` (were
+  `Record<string, any>`), and `FormAction` values are `unknown`.
 - Peer dependencies: `react-router-dom` is now `^7.0.0` (was `^6.22.2`), and
   `@supabase/supabase-js` is no longer a peer.
 
@@ -19,6 +30,11 @@ Added:
   load lazily.
 - `ProvideCode`, and exported props types for `Card`, `ActivityCard`, `AdjustmentCard`,
   `EventCard` and `ScheduleItemCard`.
+
+Fixed:
+- `FormField` treats a `null`/missing value as empty. Before, a `null` field left the input
+  uncontrolled, so it kept showing the previous form's text after a reset (for example a
+  schedule's description after opening "new").
 
 Integration slots load `ui` through Bear's import map, so a slot shares the app's copy of
 `ui` and its peers.
