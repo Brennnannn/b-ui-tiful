@@ -1,4 +1,4 @@
-## [2.0.0] - 2026-10-08
+## [2.0.0] - 2026-10-15
 
 **Breaking:**
 - `ProfileCardFull` no longer takes `tags`, `showTags` or `role`. Pass what goes under the
