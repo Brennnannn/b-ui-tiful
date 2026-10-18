@@ -23,6 +23,7 @@ export * from './Time/calendar-week';
 export * from './ui/button';
 export * from './ui/card';
 export * from './ui/carousel';
+export * from './ui/disclosure';
 export * from './ui/foreground-focus';
 export * from './ui/frame';
 export * from './ui/list-card';

@@ -1,3 +1,9 @@
+## [2.1.0] - 2026-10-18
+
+- New `Disclosure`: a collapsible section with a title row and a rotating chevron, built on
+  native `<details>`/`<summary>`. Uncontrolled by default (`defaultOpen`), or controlled with
+  `open`/`onOpenChange`.
+
 ## [2.0.0] - 2026-10-15
 
 **Breaking:**
