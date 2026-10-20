@@ -1,10 +1,11 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "@bear-behavior/ui";
 import { FormWrapper, useFormFull } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { email, eq, minLength, required, validator } from "../Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 export type signUpFormShape = {
     firstName: string;
@@ -15,12 +16,14 @@ export type signUpFormShape = {
 }
 
 type SignUpProps = Omit<authPageProps, "supabase"> & {
-    onSubmit: (data: signUpFormShape) => Promise<{ error?: string }>;
+    onSubmit: (data: signUpFormShape, captchaToken?: string) => Promise<{ error?: string }>;
     onSuccess?: () => void;
+    captchaSiteKey?: string;
 }
 
 type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
     error?: string;
+    captcha?: React.ReactNode;
 }
 
 /**
@@ -30,6 +33,7 @@ type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
  *
  * @param onSubmit Handler that creates the account and returns `{ error? }`.
  * @param onSuccess Optional callback fired after successful sign-up.
+ * @param captchaSiteKey Optional Turnstile site key; its token is passed to `onSubmit`.
  *
  * @example
  * ```tsx
@@ -39,8 +43,10 @@ type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
  * />
  * ```
  */
-export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = true }: SignUpProps) {
+export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = true, captchaSiteKey }: SignUpProps) {
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
+    const [captchaToken, setCaptchaToken] = useState<string | undefined>();
+    const captchaRef = useRef<TurnstileInstance>(undefined);
 
     const form: signUpFormShape = {
         firstName: '',
@@ -52,7 +58,13 @@ export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = tr
 
     async function handleSubmit(data: signUpFormShape) {
         setErrorMsg(undefined);
-        const result = await onSubmit(data);
+        if (captchaSiteKey && !captchaToken) {
+            setErrorMsg("Please complete the verification check.");
+            return;
+        }
+        const result = await onSubmit(data, captchaToken);
+        captchaRef.current?.reset();
+        setCaptchaToken(undefined);
         if (result.error) {
             setErrorMsg(result.error);
         } else {
@@ -62,12 +74,25 @@ export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = tr
 
     return (
         <FormWrapper onSubmit={handleSubmit} initial={form}>
-            <SignUpFields forgotPassword={forgotPassword} signIn={signIn} error={errorMsg} />
+            <SignUpFields
+                forgotPassword={forgotPassword}
+                signIn={signIn}
+                error={errorMsg}
+                captcha={captchaSiteKey && (
+                    <Turnstile
+                        ref={captchaRef}
+                        siteKey={captchaSiteKey}
+                        onSuccess={setCaptchaToken}
+                        onExpire={() => setCaptchaToken(undefined)}
+                        className="flex justify-center"
+                    />
+                )}
+            />
         </FormWrapper>
     )
 }
 
-function SignUpFields({ forgotPassword = true, signIn = true, error }: SignUpFieldsProps) {
+function SignUpFields({ forgotPassword = true, signIn = true, error, captcha }: SignUpFieldsProps) {
     const { form } = useFormFull<signUpFormShape>();
     const password = form.password;
 
@@ -94,6 +119,8 @@ function SignUpFields({ forgotPassword = true, signIn = true, error }: SignUpFie
                     validation={(value) => validator({ value, conditions: [eq(password)] })}
                 />
             </div>
+
+            {captcha}
 
             <div className="flex gap-4 w-full justify-center">
                 <Button

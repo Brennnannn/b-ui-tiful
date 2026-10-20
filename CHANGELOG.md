@@ -1,3 +1,10 @@
+## [2.2.0] - 2026-10-20
+
+- `SignIn`, `SignUp` and `ForgotPassword` take an optional `captchaSiteKey`. When set they render a
+  Cloudflare Turnstile challenge (`@marsidev/react-turnstile`), refuse to submit without a token, and
+  pass it to `onSubmit` as a second argument; the token resets after every attempt. Without it the
+  forms behave as before.
+
 ## [2.1.0] - 2026-10-18
 
 - New `Disclosure`: a collapsible section with a title row and a rotating chevron, built on

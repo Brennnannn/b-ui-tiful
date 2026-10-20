@@ -3,8 +3,9 @@ import { Button } from "@bear-behavior/ui";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { required } from "../Forms/form-validations";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { authPageProps } from "./authPageInterface";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 type formShape = {
     email: string;
@@ -12,8 +13,9 @@ type formShape = {
 }
 
 type SignInProps = authPageProps & {
-    onSubmit: (data: formShape) => Promise<{ error?: string }>;
+    onSubmit: (data: formShape, captchaToken?: string) => Promise<{ error?: string }>;
     onSuccess?: () => void;
+    captchaSiteKey?: string;
 }
 
 /**
@@ -22,13 +24,14 @@ type SignInProps = authPageProps & {
  *
  * @param onSubmit Handler that performs authentication and returns `{ error? }`.
  * @param onSuccess Optional callback fired after successful sign-in.
+ * @param captchaSiteKey Optional Turnstile site key; its token is passed to `onSubmit`.
  *
  * @example
  * ```tsx
  * <SignIn onSubmit={(form) => handleSignIn(supabase, form)} onSuccess={() => navigate('/')} />
  * ```
  */
-export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSuccess }: SignInProps) {
+export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSuccess, captchaSiteKey }: SignInProps) {
 
     const form: formShape = {
         email: '',
@@ -36,9 +39,17 @@ export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSucce
     };
 
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
+    const [captchaToken, setCaptchaToken] = useState<string | undefined>();
+    const captchaRef = useRef<TurnstileInstance>(undefined);
 
     async function handleSubmit(data: formShape) {
-        const result = await onSubmit(data);
+        if (captchaSiteKey && !captchaToken) {
+            setErrorMsg("Please complete the verification check.");
+            return;
+        }
+        const result = await onSubmit(data, captchaToken);
+        captchaRef.current?.reset();
+        setCaptchaToken(undefined);
         if (result.error) {
             setErrorMsg(result.error);
         } else {
@@ -51,6 +62,15 @@ export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSucce
             <AuthBase title="Sign In" forgotPassword={forgotPassword} signUp={signUp} signIn={false} error={errorMsg}>
                 <FormField fieldName="email" label="Email" type="email" validation={required} />
                 <FormField fieldName="password" label="Password" type="password" validation={required} />
+                {captchaSiteKey && (
+                    <Turnstile
+                        ref={captchaRef}
+                        siteKey={captchaSiteKey}
+                        onSuccess={setCaptchaToken}
+                        onExpire={() => setCaptchaToken(undefined)}
+                        className="flex justify-center"
+                    />
+                )}
                 <div className="flex gap-4 w-full justify-center">
                     <Button
                         className="px-6"
