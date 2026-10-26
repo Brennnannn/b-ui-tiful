@@ -118,6 +118,9 @@ export function HorizontalScroller({
             // Only intercept if there's actually horizontal overflow
             if (el.scrollWidth <= el.clientWidth) return;
 
+            // Let a child that can still scroll vertically this way have the wheel
+            if (canScrollVertically(e.target, el, e.deltaY)) return;
+
             // Prevent page vertical scroll
             e.preventDefault();
 
@@ -142,4 +145,19 @@ export function HorizontalScroller({
             </div>
         </Frame>
     );
+}
+
+// Whether an element between the wheel's target and the scroller (exclusive) scrolls vertically
+// and has room left in the wheel's direction
+function canScrollVertically(target: EventTarget | null, scroller: HTMLElement, deltaY: number) {
+    if (deltaY === 0) return false;
+    for (let node = target instanceof Element ? target : null; node && node !== scroller; node = node.parentElement) {
+        const { overflowY } = getComputedStyle(node);
+        if (overflowY !== "auto" && overflowY !== "scroll") continue;
+        const room = deltaY > 0
+            ? node.scrollHeight - node.clientHeight - node.scrollTop
+            : node.scrollTop;
+        if (room > 1) return true;
+    }
+    return false;
 }
