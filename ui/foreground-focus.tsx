@@ -16,7 +16,7 @@ interface ForegroundFocusProps {
 export function ForegroundFocus({ onClick }: ForegroundFocusProps) {
     return (
         <div
-            className="fixed inset-0 z-40 bg-gray-300 opacity-75 backdrop-blur-md"
+            className="fixed inset-0 z-40 bg-background opacity-75 backdrop-blur-md"
             onClick={onClick}
         />
     )

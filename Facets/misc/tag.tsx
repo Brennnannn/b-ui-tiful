@@ -26,7 +26,7 @@ export function TagFull({ text, color, children }: TagFullProps) {
     // If no text provided, show a small skeleton placeholder
     if (!text) {
         return (
-            <div className="px-3 py-1 rounded-full text-sm font-medium shadow bg-gray-200 text-gray-400 animate-pulse">
+            <div className="px-3 py-1 rounded-full text-sm font-medium shadow bg-hover-2 text-text-muted animate-pulse">
                 ...
             </div>
         );
