@@ -14,6 +14,7 @@ export * from './Facets/chronology/schedule-item-card';
 export * from './Query/explorer-header';
 export * from './Query/search-header';
 export * from './Query/table-results';
+export * from './Query/priority-list';
 
 
 export * from './Time/calendar-day';
