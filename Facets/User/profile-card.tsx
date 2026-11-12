@@ -55,8 +55,8 @@ export function ProfileCardFull({
                 />
             </div>
             <div className="flex flex-col w-full min-w-0 ml-2 mr-2 sm:ml-4 sm:mr-4 min-h-16 sm:min-h-20">
-                <div className="h-8 sm:h-10 min-w-0 flex border-b border-trim items-end shrink-0">
-                    <span className="text-sm text-text sm:text-lg font-semibold block whitespace-nowrap overflow-hidden text-ellipsis">
+                <div className="h-8 sm:h-10 min-w-0 flex border-b items-end shrink-0">
+                    <span className="text-sm sm:text-lg font-semibold block whitespace-nowrap overflow-hidden text-ellipsis">
                         {firstName} {lastName}
                     </span>
                 </div>

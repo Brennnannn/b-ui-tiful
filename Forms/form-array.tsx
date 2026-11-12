@@ -75,7 +75,7 @@ export function FormArray<TItem extends object>({
                     key={index}
                     value={{ getFieldPath: (childFieldName: string) => `${fieldName}.${index}.${childFieldName}` }}
                 >
-                    <div className={itemClassName ?? "border border-trim rounded-xl p-4 flex flex-col gap-2"}>
+                    <div className={itemClassName ?? "border rounded-xl p-4 flex flex-col gap-2"}>
                         <div className="flex items-center justify-between">
                             <h3 className="font-medium text-sm">{itemHeader ? itemHeader(index) : `Item ${index + 1}`}</h3>
                             {normalizedItems.length > minimumItems && (

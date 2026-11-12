@@ -62,7 +62,7 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
                     <input
                         type="text"
                         placeholder={`Search ${title}...`}
-                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent bg-background text-text"
+                        className="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-1 focus:ring-primary focus:border-transparent bg-background"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onKeyDown={(e) => e.key === "Enter" && handleSearch()}

@@ -74,7 +74,7 @@ export function CalendarMonth({
             </Button>
 
 
-            <span className="text-lg text-text font-medium">
+            <span className="text-lg font-medium">
                 {format(currentMonth, "MMMM yyyy")}
             </span>
             <Button

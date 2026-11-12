@@ -27,7 +27,7 @@ export function CalendarWeek({ children }: CalendarWeekProps) {
             {days.map((day, i) => (
                 <div
                     key={day}
-                    className={"bg-surface p-2 text-center text-sm text-text font-medium min-h-16 flex flex-col justify-start first:rounded-l-md last:rounded-r-md"}
+                    className={"bg-surface p-2 text-center text-sm font-medium min-h-16 flex flex-col justify-start first:rounded-l-md last:rounded-r-md"}
                 >
                     <h1>{day}</h1>
                     {childArray[i]}

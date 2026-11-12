@@ -42,14 +42,14 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
 
     return (
         <div className={`shadow rounded-lg w-full flex-1 min-h-0 ${overflow ? 'overflow-auto' : 'text-ellipsis overflow-hidden'}`}>
-            <table className="min-w-full w-full divide-y divide-trim">
+            <table className="min-w-full w-full divide-y">
                 <thead className="sticky top-0 bg-background z-10">
                     <tr>
                         {headers.map((title, idx) => (
                             <th
                                 key={idx}
                                 className={
-                                    `px-6 py-3 text-left text-xs font-medium text-text uppercase tracking-wider `
+                                    `px-6 py-3 text-left text-xs font-medium uppercase tracking-wider`
                                 }
                             >
                                 {title}
@@ -57,7 +57,7 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
                         ))}
                     </tr>
                 </thead>
-                <tbody className=" divide-y divide-trim bg-surface">
+                <tbody className=" divide-y bg-surface">
                     {hasRows ? paginatedChildren : (
                         <tr>
                             <td
@@ -114,7 +114,7 @@ export function TableRow({ onClick, children, className }: TableRowProps) {
             {React.Children.map(children, (child, idx) => (
                 <td
                     key={idx}
-                    className={twMerge('px-6 py-4 text-text', className)}
+                    className={twMerge('px-6 py-4', className)}
                 >
                     {child}
                 </td>
@@ -174,7 +174,7 @@ export function SearchPagination({ total, range, setRange }: PaginationProps) {
             >
                 <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="text-lg text-text font-medium">
+            <span className="text-lg font-medium">
                 {range[0] + 1} - {Math.min(range[1] + 1, total)}
             </span>
             <Button

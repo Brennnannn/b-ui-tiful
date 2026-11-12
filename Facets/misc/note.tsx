@@ -64,21 +64,21 @@ export function NoteFull({
             onChange={handleContentChange}
             readOnly={readonly}
             placeholder={readonly ? '' : 'Enter your note content here...'}
-            className={`w-full ${sizing} p-2 border rounded-md transition-colors focus:border-primary focus:ring-2 focus:ring-primary/30 ${readonly ? 'bg-hover-1 text-text-muted cursor-default' : 'bg-background text-text'
+            className={`w-full ${sizing} p-2 border rounded-md transition-colors focus:border-primary focus:ring-2 focus:ring-primary/30 ${readonly ? 'bg-hover-1 text-text-muted cursor-default' : 'bg-background'
                 }`}
         />
     );
 
     return (
-        <div className={`bg-surface p-4 rounded-lg shadow border border-trim w-full ${expanded ? 'flex flex-col h-full min-h-0' : ''}`}>
+        <div className={`bg-surface p-4 rounded-lg shadow border w-full ${expanded ? 'flex flex-col h-full min-h-0' : ''}`}>
             <div className="flex justify-between items-start mb-2">
-                <h4 className="text-lg text-text font-medium">{title}</h4>
+                <h4 className="text-lg font-medium">{title}</h4>
                 {((icons && icons.length > 0) || onToggleExpand) && (
                     <div className="flex gap-2 items-center">
                         {icons}
                         {onToggleExpand && (
                             <NoteIcon
-                                icon={expanded ? <Minimize className="text-text" /> : <Maximize className="text-text" />}
+                                icon={expanded ? <Minimize /> : <Maximize />}
                                 title={expanded ? 'Minimize' : 'Maximize'}
                                 callback={onToggleExpand}
                             />

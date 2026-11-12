@@ -46,7 +46,7 @@ export function CalendarDay({ date, children }: CalendarDayProps) {
             cells.push(
                 <div
                     key={i}
-                    className="bg-surface text-text p-2 h-12 sm:h-16 text-left flex flex-row rounded-md shadow-md justify-start hover:bg-hover-1"
+                    className="bg-surface p-2 h-12 sm:h-16 text-left flex flex-row rounded-md shadow-md justify-start hover:bg-hover-1"
                 >
                     <div className="font-medium text-sm flex flex-row justify-between">
                         {format(day, 'd')}

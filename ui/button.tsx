@@ -8,7 +8,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const schemes: Record<ButtonScheme, string> = {
-  default: "border border-trim text-text",
+  default: "border",
   primary: "bg-primary text-background dark:text-text",
   anti: "bg-error text-background dark:text-text",
 };
@@ -55,7 +55,7 @@ export function Button({
     <button
       ref={buttonRef}
       className={twMerge(
-        "flex flex-row items-center px-4 py-2 rounded-lg brightness-90 disabled:brightness-60 text-text",
+        "flex flex-row items-center px-4 py-2 rounded-lg brightness-90 disabled:brightness-60",
         isInteractive && "hover:brightness-100 cursor-pointer",
         schemes[scheme],
         className

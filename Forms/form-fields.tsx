@@ -7,8 +7,8 @@ import { Info } from "lucide-react";
 export type inputValue = InputHTMLAttributes<HTMLInputElement>["value"];
 
 const inputStyle = `px-1 block w-full rounded-lg
-                border border-trim bg-background
-                text-text placeholder-text-muted
+                border bg-background
+                placeholder-text-muted
                 focus:border-primary focus:ring-primary`;
 
 /**
@@ -64,7 +64,7 @@ function FieldLabel({ fieldNameString, label, info, required }: FieldLabelProps)
     if (!label && !info) return null;
     return (
         <div className="flex flex-row gap-1 items-center" >
-            {label && <label htmlFor={fieldNameString} className="text-sm font-medium text-text">
+            {label && <label htmlFor={fieldNameString} className="text-sm font-medium">
                 {label}{required ? "*" : ""}
             </label>}
             {info && (

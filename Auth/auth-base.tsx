@@ -55,7 +55,7 @@ export function AuthBase({
                 {title && <h1 className="mx-auto font-bold">{title}</h1>}
                 {children}
                 {links.length > 0 && (
-                    <div className="flex flex-row divide-x divide-trim justify-center">
+                    <div className="flex flex-row divide-x justify-center">
                         {links.map((link) => (
                             <LinkBase key={link.to} to={link.to} text={link.text} />
                         ))}
