@@ -99,7 +99,10 @@ export function FormArray<TItem extends object>({
     )
 }
 
-type ArrayFieldProps = Omit<React.ComponentProps<typeof FormField<Record<string, unknown>>>, "fieldName"> & {
+// Omit per member, so FormField's type union (password + visible, or any other type) survives
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
+
+type ArrayFieldProps = DistributiveOmit<React.ComponentProps<typeof FormField<Record<string, unknown>>>, "fieldName"> & {
     fieldName: string;
 };
 

@@ -12,6 +12,10 @@ type formShape = {
     password: string;
 }
 
+// Module-level: FormWrapper resets whenever `initial` changes identity, so a per-render
+// object emptied the fields on any re-render (a failed submit's error message)
+const EMPTY_FORM: formShape = { email: '', password: '' };
+
 type SignInProps = authPageProps & {
     onSubmit: (data: formShape, captchaToken?: string) => Promise<{ error?: string }>;
     onSuccess?: () => void;
@@ -33,16 +37,13 @@ type SignInProps = authPageProps & {
  */
 export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSuccess, captchaSiteKey }: SignInProps) {
 
-    const form: formShape = {
-        email: '',
-        password: ''
-    };
-
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
     const [captchaToken, setCaptchaToken] = useState<string | undefined>();
     const captchaRef = useRef<TurnstileInstance>(undefined);
 
     async function handleSubmit(data: formShape) {
+        // Cleared first, so the same error after a retry shows again rather than looking like nothing happened
+        setErrorMsg(undefined);
         if (captchaSiteKey && !captchaToken) {
             setErrorMsg("Please complete the verification check.");
             return;
@@ -58,7 +59,7 @@ export function SignIn({ forgotPassword = true, signUp = true, onSubmit, onSucce
     }
 
     return (
-        <FormWrapper onSubmit={handleSubmit} initial={form}>
+        <FormWrapper onSubmit={handleSubmit} initial={EMPTY_FORM}>
             <AuthBase title="Sign In" forgotPassword={forgotPassword} signUp={signUp} signIn={false} error={errorMsg}>
                 <FormField fieldName="email" label="Email" type="email" validation={required} />
                 <FormField fieldName="password" label="Password" type="password" validation={required} />

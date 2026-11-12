@@ -9,6 +9,10 @@ type formShape = {
     code: string;
 }
 
+// Module-level: FormWrapper resets whenever `initial` changes identity, so a per-render
+// object emptied the fields on any re-render (a failed submit's error message)
+const EMPTY_FORM: formShape = { code: '' };
+
 type ProvideCodeProps = {
     onSubmit: (data: formShape) => Promise<{ error?: string }>;
     onSuccess?: () => void;
@@ -31,13 +35,10 @@ type ProvideCodeProps = {
  */
 export function ProvideCode({ onSubmit, onSuccess, onSignOut }: ProvideCodeProps) {
 
-    const form: formShape = {
-        code: ''
-    };
-
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
 
     async function handleSubmit(data: formShape) {
+        setErrorMsg(undefined);
         const result = await onSubmit(data);
         if (result.error) {
             setErrorMsg(result.error);
@@ -47,7 +48,7 @@ export function ProvideCode({ onSubmit, onSuccess, onSignOut }: ProvideCodeProps
     }
 
     return (
-        <FormWrapper onSubmit={handleSubmit} initial={form}>
+        <FormWrapper onSubmit={handleSubmit} initial={EMPTY_FORM}>
             <AuthBase title="Verification Code" forgotPassword={false} signUp={false} signIn={false} error={errorMsg}>
                 <p className="text-sm text-text-muted text-center">
                     Enter the 6-digit code from your authenticator app.

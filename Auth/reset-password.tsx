@@ -5,6 +5,10 @@ import { FormWrapper, useFormFull } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { eq, required, validator } from "../Forms/form-validations";
 
+// Module-level: FormWrapper resets whenever `initial` changes identity, so a per-render
+// object emptied the fields on any re-render (a failed submit's error message)
+const EMPTY_FORM = { password: '', confirm: '' };
+
 type ResetPasswordProps = {
     requirements: validator[];
     onSubmit: (data: { password: string; confirm: string }) => Promise<{ error?: string }>;
@@ -37,8 +41,6 @@ type ResetPasswordFieldsProps = {
 export function ResetPassword({ requirements, onSubmit, onSuccess }: ResetPasswordProps) {
     const [error, setError] = useState<string | undefined>();
 
-    const form = { password: '', confirm: '' };
-
     async function handleSubmit(data: { password: string; confirm: string }) {
         setError(undefined);
         const result = await onSubmit(data);
@@ -50,7 +52,7 @@ export function ResetPassword({ requirements, onSubmit, onSuccess }: ResetPasswo
     }
 
     return (
-        <FormWrapper onSubmit={handleSubmit} initial={form}>
+        <FormWrapper onSubmit={handleSubmit} initial={EMPTY_FORM}>
             <ResetPasswordFields error={error} requirements={requirements} />
         </FormWrapper>
     )

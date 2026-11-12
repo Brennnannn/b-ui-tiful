@@ -15,6 +15,10 @@ export type signUpFormShape = {
     confirmPassword: string;
 }
 
+// Module-level: FormWrapper resets whenever `initial` changes identity, so a per-render
+// object emptied the fields on any re-render (a failed submit's error message)
+const EMPTY_FORM: signUpFormShape = { firstName: '', lastName: '', email: '', password: '', confirmPassword: '' };
+
 type SignUpProps = Omit<authPageProps, "supabase"> & {
     onSubmit: (data: signUpFormShape, captchaToken?: string) => Promise<{ error?: string }>;
     onSuccess?: () => void;
@@ -48,14 +52,6 @@ export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = tr
     const [captchaToken, setCaptchaToken] = useState<string | undefined>();
     const captchaRef = useRef<TurnstileInstance>(undefined);
 
-    const form: signUpFormShape = {
-        firstName: '',
-        lastName: '',
-        email: '',
-        password: '',
-        confirmPassword: ''
-    };
-
     async function handleSubmit(data: signUpFormShape) {
         setErrorMsg(undefined);
         if (captchaSiteKey && !captchaToken) {
@@ -73,7 +69,7 @@ export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = tr
     }
 
     return (
-        <FormWrapper onSubmit={handleSubmit} initial={form}>
+        <FormWrapper onSubmit={handleSubmit} initial={EMPTY_FORM}>
             <SignUpFields
                 forgotPassword={forgotPassword}
                 signIn={signIn}

@@ -11,6 +11,10 @@ type formShape = {
     email: string;
 }
 
+// Module-level: FormWrapper resets whenever `initial` changes identity, so a per-render
+// object emptied the fields on any re-render (a failed submit's error message)
+const EMPTY_FORM: formShape = { email: '' };
+
 type ForgotPasswordProps = authPageProps & {
     onSubmit: (data: formShape, captchaToken?: string) => Promise<{ error?: string; message?: string }>;
     onSuccess?: () => void;
@@ -36,8 +40,6 @@ const DEFAULT_SUCCESS_MESSAGE = 'Recovery email sent. Check your inbox — if yo
  * ```
  */
 export function ForgotPassword({ signIn = false, signUp = true, onSubmit, onSuccess, captchaSiteKey }: ForgotPasswordProps) {
-
-    const form: formShape = { email: '' };
 
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
     const [successMsg, setSuccessMsg] = useState<string | undefined>();
@@ -70,7 +72,7 @@ export function ForgotPassword({ signIn = false, signUp = true, onSubmit, onSucc
     }
 
     return (
-        <FormWrapper onSubmit={handleSubmit} initial={form}>
+        <FormWrapper onSubmit={handleSubmit} initial={EMPTY_FORM}>
             <AuthBase title="Send Recovery Email" forgotPassword={false} signIn={signIn} signUp={signUp} error={errorMsg}>
                 <FormField
                     fieldName="email"

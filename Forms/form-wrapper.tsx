@@ -216,7 +216,8 @@ export function FormWrapper<TForm extends object>({ initial, children, className
     const [errors, dispatchErrors] = useReducer(
         (state: ErrorState, action: ErrorAction) => {
             if (action.reset) {
-                return {} as ErrorState;
+                // Messages go; each field's validator stays (fields register it once, on mount)
+                return Object.fromEntries(Object.entries(state).map(([field, error]) => [field, error && { ...error, messages: undefined }])) as ErrorState;
             }
             if (action.type) {
                 return { ...state, [action.type]: action.value ?? null };

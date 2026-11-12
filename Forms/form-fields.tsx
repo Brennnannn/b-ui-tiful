@@ -1,8 +1,8 @@
-import { InputHTMLAttributes, SelectHTMLAttributes, useContext, useEffect, useRef, useState } from "react";
+import { HTMLInputTypeAttribute, InputHTMLAttributes, SelectHTMLAttributes, useContext, useEffect, useRef, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { Path, FormContext } from "./form-wrapper";
 import { required } from "./form-validations";
-import { Info } from "lucide-react";
+import { Eye, EyeOff, Info } from "lucide-react";
 
 export type inputValue = InputHTMLAttributes<HTMLInputElement>["value"];
 
@@ -76,7 +76,12 @@ function FieldLabel({ fieldNameString, label, info, required }: FieldLabelProps)
     );
 }
 
-type FormFieldProps<TForm extends object = Record<string, unknown>> = InputHTMLAttributes<HTMLInputElement> & {
+/** A password field may offer a show/hide toggle (`visible`, default true); no other type takes it. */
+type FieldTypeProps =
+    | { type: 'password'; visible?: boolean }
+    | { type?: Exclude<HTMLInputTypeAttribute, 'password'> | 'textarea'; visible?: never };
+
+type FormFieldProps<TForm extends object = Record<string, unknown>> = Omit<InputHTMLAttributes<HTMLInputElement>, 'type'> & FieldTypeProps & {
     fieldName: Path<TForm>;
     label?: string;
     info?: string;
@@ -95,17 +100,21 @@ type FormFieldProps<TForm extends object = Record<string, unknown>> = InputHTMLA
  * @param {string} [info] - Tooltip text shown as an info icon next to the label
  * @param {(value: inputValue) => string[] | undefined} [validation] - Validation function; return error strings or undefined
  * @param {string} [type] - Input type; use `"textarea"` to render a `<textarea>` instead
+ * @param {boolean} [visible=true] - `type="password"` only: an eye button at the end of the field shows or hides the text
  * @param {string} [className] - Additional classes merged onto the input element
  *
  * @example
  * ```tsx
  * <FormField fieldName="email" label="Email" type="email" validation={email} />
  * <FormField fieldName="notes" label="Notes" type="textarea" />
+ * <FormField fieldName="password" type="password" visible={false} />
  * ```
  */
-export function FormField<TForm extends object = Record<string, unknown>>({ fieldName, label, validation, info, ...inputProps }: FormFieldProps<TForm>) {
+export function FormField<TForm extends object = Record<string, unknown>>({ fieldName, label, validation, info, visible = true, ...inputProps }: FormFieldProps<TForm>) {
     const fieldNameString = String(fieldName);
     const { field, setField, errors, onBlur } = useFieldBinding(fieldNameString, validation);
+    const [shown, setShown] = useState(false);
+    const toggles = inputProps.type === 'password' && visible;
 
     const displayLabel = label ?? fieldNameString.replace(/([A-Z])/g, ' $1').trim();
 
@@ -124,16 +133,31 @@ export function FormField<TForm extends object = Record<string, unknown>>({ fiel
                     onBlur={onBlur}
                 />
 
-                : <input
-                    {...inputProps}
-                    id={fieldNameString}
-                    type={inputProps.type ?? "text"}
-                    placeholder={inputProps.placeholder}
-                    className={twMerge(inputStyle, inputProps.className)}
-                    value={field ?? ''}
-                    onChange={e => setField(e.target.value)}
-                    onBlur={onBlur}
-                />}
+                : <div className="relative">
+                    <input
+                        {...inputProps}
+                        id={fieldNameString}
+                        // A shown password is a text field holding the same value
+                        type={toggles && shown ? "text" : inputProps.type ?? "text"}
+                        placeholder={inputProps.placeholder}
+                        className={twMerge(inputStyle, toggles && "pr-8", inputProps.className)}
+                        value={field ?? ''}
+                        onChange={e => setField(e.target.value)}
+                        onBlur={onBlur}
+                    />
+                    {toggles && (
+                        <button
+                            type="button"
+                            title={shown ? "Hide" : "Show"}
+                            aria-label={shown ? "Hide password" : "Show password"}
+                            aria-pressed={shown}
+                            onClick={() => setShown((value) => !value)}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 text-text-muted hover:text-text cursor-pointer"
+                        >
+                            {shown ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                        </button>
+                    )}
+                </div>}
             <ErrorHandler messages={errors} />
         </div>
     )
