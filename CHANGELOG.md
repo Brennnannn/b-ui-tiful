@@ -1,3 +1,12 @@
+## [2.3.0] - 2026-11-12
+
+- New `PriorityList` (with `adjustPriority`): a reorderable list with "+" rows, optionally
+  picking the item to move by clicking it.
+- `HorizontalScroller` lets a wheel through to a vertically scrollable child with room left.
+- `FormField` takes `visible` for `type="password"`: a show/hide button. The auth forms keep
+  their fields after a failed submit.
+- Colors moved to theme tokens (note, tag, foreground-focus and others).
+
 ## [2.2.0] - 2026-10-20
 
 - `SignIn`, `SignUp` and `ForgotPassword` take an optional `captchaSiteKey`. When set they render a
