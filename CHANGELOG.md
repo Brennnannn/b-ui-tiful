@@ -1,3 +1,18 @@
+## [2.4.0] - 2026-11-20
+
+Breaking:
+- `Frame` requires `mode: "fit" | "flow"`. `fit` keeps the old behavior (bounded, clips);
+  `flow` makes the frame scroll vertically.
+- `HorizontalScroller` and `Frame format="horizontal"` are removed, along with their wheel
+  hijacking. Use `<Scroll axis="x">` inside a `fit` frame; side-scrolling is native (touch,
+  trackpad, Shift+wheel, the scrollbar).
+- `FormWrapper`'s `<form>` is layout-transparent (`display: contents`) unless given a
+  `className` with a display utility.
+
+New:
+- `Scroll`: a scroll region (`flex-1 min-h-0 min-w-0`) with a declared `axis` (`y`, `x` or
+  `both`). `TableResults` and `ListCard` scroll through it.
+
 ## [2.3.0] - 2026-11-12
 
 - New `PriorityList` (with `adjustPriority`): a reorderable list with "+" rows, optionally

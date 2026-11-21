@@ -1,4 +1,5 @@
 import { createContext, useContext, useReducer, useState } from "react";
+import { twMerge } from "tailwind-merge";
 import { inputValue } from "./form-fields";
 import { validator } from "./form-validations";
 
@@ -169,7 +170,11 @@ type FormWrapperProps<TForm extends object> = {
  *
  * @param {TForm} initial - Initial form values; must be a stable reference to avoid reset loops
  * @param {React.ReactNode} children - Form field components (`FormField`, `FormArray`, etc.)
- * @param {string} [className] - Class applied to the underlying `<form>` element
+ * The `<form>` is layout-transparent (`display: contents`) by default, so its children lay out
+ * as if it weren't there and a parent's height chain passes straight through. Passing a
+ * `className` with a display utility (e.g. `flex flex-col gap-2`) gives it a box of its own.
+ *
+ * @param {string} [className] - Classes merged onto the underlying `<form>` element
  * @param {(form: TForm) => void} [onSubmit] - Callback invoked with the validated form; not called on validation failure
  *
  * @example
@@ -283,7 +288,7 @@ export function FormWrapper<TForm extends object>({ initial, children, className
     return (
         <FormFullContext.Provider value={full}>
             <FormContext.Provider value={scopedContext}>
-                <form className={className}
+                <form className={twMerge("contents", className)}
                     onSubmit={e => attemptSubmit(e)}
                 >
                     {children}

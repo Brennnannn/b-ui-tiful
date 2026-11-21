@@ -1,5 +1,6 @@
 import React from "react"
 import { Card } from "@bear-behavior/ui"
+import { Scroll } from "./scroll"
 
 interface ListCardProps {
     head?: React.ReactNode
@@ -28,13 +29,13 @@ export function ListCard({ head, children }: ListCardProps) {
     return (
         <Card className="flex flex-col sm:flex-shrink-0 w-full sm:w-72 sm:h-[32rem] sm:max-h-full overflow-hidden">
             {head && <>{head}</>}
-            <div className="flex flex-1 flex-col min-h-0 overflow-y-auto scrollbar-hide gap-1 pt-2">
+            <Scroll className="flex flex-col scrollbar-hide gap-1 pt-2">
                 {items.length > 0 ?
                     items.map((c) => c)
                     :
                     <span className="self-center text-text-muted text-s italic">No results</span>
                 }
-            </div>
+            </Scroll>
         </Card>
     )
 }

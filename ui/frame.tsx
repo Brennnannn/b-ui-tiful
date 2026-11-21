@@ -1,51 +1,55 @@
-import { createContext, useContext, useEffect, useRef } from "react";
+import { createContext, useContext } from "react";
 import { twMerge } from "tailwind-merge";
 
-interface frameProps extends React.HTMLAttributes<HTMLDivElement> {
-    format?:
-        | "centered"
-        | "full"
-        | "cornered-start"
-        | "cornered-end"
-        | "horizontal"
-        | "mobile-nav";
-}
+type FrameFormat =
+    | "centered"
+    | "full"
+    | "cornered-start"
+    | "cornered-end"
+    | "mobile-nav";
 
-//Centered: for content that should take up a "card" in the middle#
-//Full: Content that will utilize the entire available space
-//Cornered: Content that will using the full screen
+/**
+ * What a frame does with content taller than the space it's given:
+ * - `"fit"` — the frame stays inside its bounds and passes a bounded height down. Content that
+ *   can grow must sit in a `Scroll` region (`flex-1 min-h-0`), or it's clipped. Side-scrolling
+ *   rows (`Scroll axis="x"`) live in `fit` frames, since they fill the height they're given.
+ * - `"flow"` — the frame itself scrolls vertically, so its content can never be clipped.
+ */
+export type FrameMode = "fit" | "flow";
+
+type FrameProps = React.HTMLAttributes<HTMLDivElement> & {
+    format?: FrameFormat;
+    mode: FrameMode;
+};
 
 export const FrameContext = createContext(false);
 
 /**
- * Layout shell that applies a named format to its children.
- * Nests cleanly — child `Frame` components detect a parent frame via `FrameContext` and remove
- * redundant top padding. The `"horizontal"` format delegates entirely to `HorizontalScroller`.
+ * Layout shell for a page or pane. Every routed page renders one at its root and declares a
+ * `mode`, which answers "what happens when this page is taller than the screen" in one place.
+ * Child frames detect a parent through `FrameContext` and drop redundant top padding.
  *
- * @param {"centered" | "full" | "cornered-start" | "cornered-end" | "horizontal" | "mobile-nav"} [format="full"] - Layout variant:
- *   - `"centered"` — max-width card, horizontally centered with responsive padding
- *   - `"full"` — fills available height, no padding
- *   - `"cornered-start"` — full height, padding applied to top-left corner (standard page layout)
- *   - `"cornered-end"` — full height, padding applied to bottom-right corner
- *   - `"horizontal"` — horizontally scrollable row (renders `HorizontalScroller`)
+ * @param format - Layout variant (default `"full"`):
+ *   - `"centered"` — max-width column, horizontally centered with responsive padding
+ *   - `"full"` — fills the available height, no padding
+ *   - `"cornered-start"` — fills the available height, padding on the top-left (standard page layout)
+ *   - `"cornered-end"` — fills the available height, padding on the bottom-right
  *   - `"mobile-nav"` — full-height relative container for mobile drawer layouts
- * @param {string} [className] - Additional Tailwind classes merged onto the inner content div
- * @param {React.ReactNode} [children] - Page or section content
+ * @param mode - `"fit"` (bounded, inner `Scroll` regions) or `"flow"` (the frame scrolls); see `FrameMode`
+ * @param className - Classes merged onto the inner content div
  *
  * @example
  * ```tsx
- * <Frame format="centered">
- *   <MyPageContent />
+ * <Frame format="centered" mode="flow">
+ *   <MyFormContent />
  * </Frame>
  * ```
  */
-export function Frame({ className, format = "full", ...props }: frameProps) {
+export function Frame({ className, format = "full", mode, ...props }: FrameProps) {
     const hasParentFrame = useContext(FrameContext);
 
-    const baseStyle = `
-        flex flex-col overflow-hidden gap-2
-        w-full 
-    `;
+    const baseStyle = "flex flex-col gap-2 w-full";
+    const modeStyle = mode === "flow" ? "overflow-y-auto overflow-x-hidden" : "overflow-hidden";
 
     let innerStyle: string;
     let outerStyle: string;
@@ -67,10 +71,8 @@ export function Frame({ className, format = "full", ...props }: frameProps) {
             innerStyle = `h-full pr-2 pb-2 sm:pr-4 sm:pb-4 lg:pr-8 lg:pb-8`;
             outerStyle = "flex-1 min-h-0";
             break;
-        case "horizontal":
-            return <HorizontalScroller {...props} />;
         case "mobile-nav":
-            innerStyle = "flex flex-col h-full w-full overflow-hidden relative";
+            innerStyle = "h-full relative";
             outerStyle = "p-2";
             break;
     }
@@ -80,84 +82,10 @@ export function Frame({ className, format = "full", ...props }: frameProps) {
             <div
                 className={`flex items-start w-full overflow-hidden ${outerStyle}`}
             >
-                <div className={twMerge(baseStyle, innerStyle, className)}>
+                <div className={twMerge(baseStyle, innerStyle, modeStyle, className)}>
                     {props.children}
                 </div>
             </div>
         </FrameContext.Provider>
     );
-}
-
-/**
- * A horizontally scrollable container that intercepts vertical wheel events and converts
- * them to horizontal scroll, enabling trackpad-style navigation on overflow content.
- * Wraps children in a `Frame format="cornered-end"` for consistent padding.
- *
- * @param {string} [className] - Additional classes merged onto the scrolling element itself (not the outer frame) — e.g. scroll-snap utilities
- * @param {React.ReactNode} [children] - Content that may overflow horizontally
- *
- * @example
- * ```tsx
- * <HorizontalScroller>
- *   <WideTable />
- * </HorizontalScroller>
- * ```
- */
-export function HorizontalScroller({
-    className,
-    children,
-    ...props
-}: frameProps) {
-    const ref = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-        const el = ref.current;
-        if (!el) return;
-
-        const handleWheel = (e: WheelEvent) => {
-            // Only intercept if there's actually horizontal overflow
-            if (el.scrollWidth <= el.clientWidth) return;
-
-            // Let a child that can still scroll vertically this way have the wheel
-            if (canScrollVertically(e.target, el, e.deltaY)) return;
-
-            // Prevent page vertical scroll
-            e.preventDefault();
-
-            // Scroll horizontally using the vertical delta
-            el.scrollLeft += e.deltaY; // or multiply: e.deltaY * 2 for faster
-        };
-
-        el.addEventListener("wheel", handleWheel, { passive: false });
-        return () => el.removeEventListener("wheel", handleWheel);
-    }, []);
-
-    return (
-        <Frame format="cornered-end" className="h-full min-w-0" {...props}>
-            <div
-                ref={ref}
-                className={twMerge(
-                    "flex flex-row h-full w-full gap-4 overflow-x-auto overflow-y-hidden min-w-0",
-                    className,
-                )}
-            >
-                {children}
-            </div>
-        </Frame>
-    );
-}
-
-// Whether an element between the wheel's target and the scroller (exclusive) scrolls vertically
-// and has room left in the wheel's direction
-function canScrollVertically(target: EventTarget | null, scroller: HTMLElement, deltaY: number) {
-    if (deltaY === 0) return false;
-    for (let node = target instanceof Element ? target : null; node && node !== scroller; node = node.parentElement) {
-        const { overflowY } = getComputedStyle(node);
-        if (overflowY !== "auto" && overflowY !== "scroll") continue;
-        const room = deltaY > 0
-            ? node.scrollHeight - node.clientHeight - node.scrollTop
-            : node.scrollTop;
-        if (room > 1) return true;
-    }
-    return false;
 }

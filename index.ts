@@ -28,6 +28,7 @@ export * from './ui/disclosure';
 export * from './ui/foreground-focus';
 export * from './ui/frame';
 export * from './ui/list-card';
+export * from './ui/scroll';
 export * from './ui/text-logo-svg';
 export * from './ui/icon-logo-svg';
 export * from './ui/sequence';

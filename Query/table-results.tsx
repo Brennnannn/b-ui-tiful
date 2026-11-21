@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import React from "react";
 import { Button } from "@bear-behavior/ui";
 import { twMerge } from "tailwind-merge";
+import { Scroll } from "../ui/scroll";
 
 interface SearchResultsProps {
     headers: string[];
@@ -41,7 +42,7 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
         : children;
 
     return (
-        <div className={`shadow rounded-lg w-full flex-1 min-h-0 ${overflow ? 'overflow-auto' : 'text-ellipsis overflow-hidden'}`}>
+        <Scroll axis="both" className={twMerge("shadow rounded-lg w-full", !overflow && "text-ellipsis overflow-hidden")}>
             <table className="min-w-full w-full divide-y">
                 <thead className="sticky top-0 bg-background z-10">
                     <tr>
@@ -70,7 +71,7 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
                     )}
                 </tbody>
             </table>
-        </div>
+        </Scroll>
     );
 };
 
