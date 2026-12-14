@@ -3,7 +3,7 @@
   "version": "2.4.0",
   "description": "React 19 + Tailwind 4 components: frames, forms, query tables, calendars, nav and auth pages.",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Brennnannn/b-ui-tiful.git"
