@@ -35,11 +35,10 @@ type SearchHeaderProps = {
  */
 
 export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false }: SearchHeaderProps) {
-    const [loading, setLoading] = useState(false);
+    // Starts true: the mount search is already under way on the first render
+    const [loading, setLoading] = useState(true);
 
-    const handleSearch = async () => {
-        if (loading) return;
-        setLoading(true);
+    const runSearch = async () => {
         try {
             if (searchQuery.length >= minLength) await onSearch();
         } finally {
@@ -47,8 +46,14 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
         }
     };
 
+    const handleSearch = () => {
+        if (loading) return;
+        setLoading(true);
+        void runSearch();
+    };
+
     // The initial load: search once on mount with whatever the query and handler are then
-    const searchOnMount = useEffectEvent(() => { handleSearch(); });
+    const searchOnMount = useEffectEvent(() => { void runSearch(); });
 
     useEffect(() => {
         searchOnMount();

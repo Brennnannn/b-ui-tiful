@@ -16,10 +16,22 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./theme.css": "./theme.css",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "theme.css",
+    "index.ts",
+    "constants.ts",
+    "Auth",
+    "Facets",
+    "Forms",
+    "Nav",
+    "Query",
+    "Time",
+    "context",
+    "ui",
     "CHANGELOG.md"
   ],
   "sideEffects": [

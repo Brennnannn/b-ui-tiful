@@ -1,0 +1,54 @@
+/*
+ * b-ui-tiful's default theme. Import it from your app's Tailwind CSS, after Tailwind itself:
+ *
+ *   @import "tailwindcss";
+ *   @import "b-ui-tiful/theme.css";
+ *
+ * It points Tailwind at the package's built components (so their classes are generated) and
+ * defines the color tokens they use. To retheme, override the plain variables (--background,
+ * --text, …) or the --color-* tokens in your own CSS after this import.
+ */
+
+@source "./dist";
+
+@theme {
+    --color-primary: #0353a4;
+    --color-secondary: #ffb800;
+
+    --color-background: var(--background);
+    --color-surface: var(--surface);
+    --color-hover-1: var(--hover-1);
+    --color-hover-2: var(--hover-2);
+    --color-hover-3: var(--hover-3);
+    --color-text: var(--text);
+    --color-text-muted: var(--text-muted);
+    --color-trim: var(--trim);
+
+    --color-error: #dc2626;
+    --color-warning: #d97706;
+    --color-success: #16a34a;
+}
+
+:root {
+    --background: theme("colors.white");
+    --surface: theme("colors.gray.50");
+    --hover-1: theme("colors.gray.100");
+    --hover-2: theme("colors.gray.200");
+    --hover-3: theme("colors.gray.300");
+    --text: theme("colors.gray.900");
+    --text-muted: theme("colors.gray.500");
+    --trim: theme("colors.gray.200");
+}
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --background: theme("colors.gray.900");
+        --surface: theme("colors.gray.800");
+        --hover-1: theme("colors.gray.800");
+        --hover-2: theme("colors.gray.700");
+        --hover-3: theme("colors.gray.600");
+        --text: theme("colors.white");
+        --text-muted: theme("colors.gray.400");
+        --trim: theme("colors.gray.700");
+    }
+}

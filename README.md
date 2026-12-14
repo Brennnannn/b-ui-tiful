@@ -14,28 +14,30 @@ Peer dependencies: `react` and `react-dom` ^19.2, `react-router-dom` ^7.
 
 ## Styling
 
-Components are styled with Tailwind utility classes and ship no stylesheet of their own (the note editor's CSS loads with it). Your app's Tailwind build must scan the package, and your theme must define the color tokens the classes use.
+Components are styled with Tailwind CSS 4 utility classes built on a set of color tokens. Import the theme after Tailwind in your app's CSS:
 
 ```css
 @import "tailwindcss";
-@source "../node_modules/b-ui-tiful";
+@import "b-ui-tiful/theme.css";
+```
+
+That one import points Tailwind at the package's components (so their classes are generated) and sets default light and dark values for every token. To retheme, override the variables after it:
+
+```css
+:root {
+  --background: #ffffff;
+  --surface: #f2f3f5;
+  --text: #1c1d21;
+  --text-muted: #6b6f7a;
+  --trim: rgb(0 0 0 / 0.1);
+}
 
 @theme {
-  --color-primary: #0353a4;
-  --color-secondary: #ffb800;
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-hover-1: var(--hover-1);
-  --color-hover-2: var(--hover-2);
-  --color-hover-3: var(--hover-3);
-  --color-text: var(--text);
-  --color-text-muted: var(--text-muted);
-  --color-trim: var(--trim);
-  --color-error: #dc2626;
-  --color-warning: #d97706;
-  --color-success: #16a34a;
+  --color-primary: #2f6fed;
 }
 ```
+
+Tokens: `primary`, `secondary`, `background`, `surface`, `hover-1`, `hover-2`, `hover-3`, `text`, `text-muted`, `trim`, `error`, `warning`, `success`. The note editor's own stylesheet is imported by the component and loads with it.
 
 ## Use
 
