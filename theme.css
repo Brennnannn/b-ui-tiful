@@ -40,6 +40,13 @@
     --trim: theme("colors.gray.200");
 }
 
+/* A bare `border` (or divide) is the theme's trim, not Tailwind 4's default of currentColor */
+@layer base {
+    *, ::after, ::before, ::backdrop, ::file-selector-button {
+        border-color: var(--color-trim);
+    }
+}
+
 @media (prefers-color-scheme: dark) {
     :root {
         --background: theme("colors.gray.900");
