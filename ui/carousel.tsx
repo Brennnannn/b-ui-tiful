@@ -6,7 +6,7 @@ import useEmblaCarousel, {
 } from "embla-carousel-react"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 
-import { Button } from "@bear-behavior/ui"
+import { Button } from "./button";
 import { twMerge } from "tailwind-merge"
 
 type CarouselApi = UseEmblaCarouselType[1]

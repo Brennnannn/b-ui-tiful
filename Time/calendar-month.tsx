@@ -1,6 +1,7 @@
 import { format, addMonths, isBefore, isAfter, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button, Card } from "@bear-behavior/ui";
+import { Button } from "../ui/button";
+import { Card } from "../ui/card";
 import { useScreenSizeCtx } from "../context/bearContext";
 import { SIZE } from "../constants";
 

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Search } from "lucide-react";
-import { Button } from "@bear-behavior/ui";
+import { Button } from "../ui/button";
 
 type SearchHeaderProps = {
     searchQuery: string;

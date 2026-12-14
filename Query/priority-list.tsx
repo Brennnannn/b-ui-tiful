@@ -1,6 +1,6 @@
 import { Plus } from "lucide-react";
 import React, { useState } from "react";
-import { TableResults, TableRow } from "@bear-behavior/ui";
+import { TableResults, TableRow } from "./table-results";
 
 type PriorityListProps = {
     items: string[];

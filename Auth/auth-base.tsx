@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { PrivacyFooter } from "./privacy-footer";
-import { TextLogoSVG, Card } from "@bear-behavior/ui";
+import { TextLogoSVG } from "../ui/text-logo-svg";
+import { Card } from "../ui/card";
 
 interface AuthBaseProps {
     children: React.ReactNode;

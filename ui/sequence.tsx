@@ -1,6 +1,6 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router-dom";
-import { NavItemData } from "@bear-behavior/ui";
+import { NavItemData } from "../Nav/nav-item";
 
 export type SequenceItem = Omit<
     //Set as link variant w/ link optional

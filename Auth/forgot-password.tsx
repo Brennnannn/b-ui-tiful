@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { AuthBase } from "./auth-base";
-import { Button } from "@bear-behavior/ui";
+import { Button } from "../ui/button";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { email, required, validator } from "../Forms/form-validations";

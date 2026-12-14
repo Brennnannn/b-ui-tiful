@@ -1,5 +1,5 @@
 import React from "react"
-import { Card } from "@bear-behavior/ui"
+import { Card } from "./card";
 import { Scroll } from "./scroll"
 
 interface ListCardProps {

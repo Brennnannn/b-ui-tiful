@@ -1,5 +1,5 @@
 import { AuthBase } from "./auth-base";
-import { Button } from "@bear-behavior/ui";
+import { Button } from "../ui/button";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
 import { required } from "../Forms/form-validations";

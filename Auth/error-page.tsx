@@ -1,4 +1,5 @@
-import { Button, Card } from "@bear-behavior/ui";
+import { Button } from "../ui/button";
+import { Card } from "../ui/card";
 import { Home } from "lucide-react";
 import { Link } from "react-router-dom";
 

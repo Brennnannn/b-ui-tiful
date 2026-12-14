@@ -1,45 +1,67 @@
 {
-  "name": "@bear-behavior/ui",
+  "name": "b-ui-tiful",
   "version": "2.4.0",
+  "description": "React 19 + Tailwind 4 components: frames, forms, query tables, calendars, nav and auth pages.",
   "type": "module",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Brennnannn/b-ui-tiful.git"
+  },
+  "homepage": "https://github.com/Brennnannn/b-ui-tiful#readme",
+  "bugs": "https://github.com/Brennnannn/b-ui-tiful/issues",
+  "keywords": ["react", "tailwind", "components", "ui"],
   "exports": {
-    ".": "./index.ts",
-    "./*.ts": "./*.ts",
-    "./*.tsx": "./*.tsx"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
   },
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": [
+    "*.css"
   ],
   "scripts": {
     "build": "tsup",
     "lint": "eslint .",
-    "generate:component": "turbo gen react-component",
-    "check-types": "tsc --noEmit"
-  },
-  "publishConfig": {
-    "access": "public",
-    "exports": {
-      ".": {
-        "import": "./dist/index.js",
-        "types": "./dist/index.d.ts"
-      }
-    }
+    "check-types": "tsc --noEmit",
+    "prepublishOnly": "pnpm check-types && pnpm build"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.2",
     "@mdxeditor/editor": "^4.3.1",
-    "date-fns": "catalog:",
+    "date-fns": "^3.3.1",
     "embla-carousel-react": "^8.6.0",
-    "lucide-react": "catalog:",
-    "tailwind-merge": "catalog:"
-  },
-  "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
-    "@repo/typescript-config": "workspace:*"
+    "lucide-react": "^1.17.0",
+    "tailwind-merge": "^3.4.1"
   },
   "peerDependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.0.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "eslint": "^9.39.1",
+    "eslint-config-prettier": "^10.1.1",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "globals": "^16.5.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-router-dom": "^7.18.4",
+    "tsup": "^8.5.1",
+    "typescript": "5.9.2",
+    "typescript-eslint": "^8.50.0"
+  },
+  "packageManager": "pnpm@9.15.9",
+  "engines": {
+    "node": ">=20"
   }
 }

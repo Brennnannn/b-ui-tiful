@@ -1,7 +1,7 @@
 //TODO: get loading to run through results / add skeleton loading
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import React from "react";
-import { Button } from "@bear-behavior/ui";
+import { Button } from "../ui/button";
 import { twMerge } from "tailwind-merge";
 import { Scroll } from "../ui/scroll";
 
