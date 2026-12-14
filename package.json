@@ -10,7 +10,12 @@
   },
   "homepage": "https://github.com/Brennnannn/b-ui-tiful#readme",
   "bugs": "https://github.com/Brennnannn/b-ui-tiful/issues",
-  "keywords": ["react", "tailwind", "components", "ui"],
+  "keywords": [
+    "react",
+    "tailwind",
+    "components",
+    "ui"
+  ],
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -41,7 +46,8 @@
     "build": "tsup",
     "lint": "eslint .",
     "check-types": "tsc --noEmit",
-    "prepublishOnly": "pnpm check-types && pnpm build"
+    "prepublishOnly": "pnpm check-types && pnpm build",
+    "pack:local": "pnpm build && pnpm pack --pack-destination .pack"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.2",
