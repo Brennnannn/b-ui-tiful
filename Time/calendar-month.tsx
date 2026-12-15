@@ -2,7 +2,7 @@ import { format, addMonths, isBefore, isAfter, startOfMonth } from "date-fns";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "../ui/button";
 import { Card } from "../ui/card";
-import { useScreenSizeCtx } from "../context/bearContext";
+import { useScreenSizeCtx } from "../context/screen-context";
 import { SIZE } from "../constants";
 
 interface CalendarMonthProps {
@@ -70,6 +70,7 @@ export function CalendarMonth({
             <Button
                 onClick={handlePreviousMonth}
                 disabled={!canGoPrev}
+                aria-label="Previous month"
             >
                 <ChevronLeft className="h-4 w-4" />
             </Button>
@@ -81,6 +82,7 @@ export function CalendarMonth({
             <Button
                 onClick={handleNextMonth}
                 disabled={!canGoNext}
+                aria-label="Next month"
             >
                 <ChevronRight className="h-4 w-4" />
             </Button>

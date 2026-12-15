@@ -1,55 +1,45 @@
+import { Children, Fragment } from "react";
+import type { ReactNode } from "react";
 import { ChevronRight } from "lucide-react";
-import { Link } from "react-router-dom";
-import { NavItemData } from "../Nav/nav-item";
-
-export type SequenceItem = Omit<
-    //Set as link variant w/ link optional
-    Extract<NavItemData, { type: "link" }>,
-    "type" | "link"
-> & {
-    link?: string;
-};
+import { twMerge } from "tailwind-merge";
 
 type SequenceProps = {
-    items: SequenceItem[];
+    children: ReactNode;
+    /** Drawn between items. Default: a muted chevron. */
+    separator?: ReactNode;
+    className?: string;
 };
 
 /**
- * Renders a horizontal breadcrumb-style sequence of linked items separated by chevron icons.
- * Each item links to `item.link` when provided, or falls back to the label lowercased and trimmed.
- *
- * @param {SequenceItem[]} items - Ordered list of breadcrumb entries
+ * A row of items with a separator between each pair: the base of breadcrumbs (`ExplorerHeader`)
+ * and steppers. Items are whatever you pass (text, buttons, `Anchor` links); separators are
+ * hidden from screen readers.
  *
  * @example
  * ```tsx
- * <Sequence
- *   items={[
- *     { label: 'Admin', link: '/admin' },
- *     { label: 'Clients', link: '/admin/clients' },
- *     { label: 'Alice' },
- *   ]}
- * />
+ * <Sequence>
+ *   <Anchor href="/org">Organization</Anchor>
+ *   <Anchor href="/contacts">Contacts</Anchor>
+ *   <span>Notes</span>
+ * </Sequence>
+ * <Sequence separator="/">{segments}</Sequence>
  * ```
  */
-export function Sequence({ items }: SequenceProps) {
+export function Sequence({ children, separator, className }: SequenceProps) {
+    const items = Children.toArray(children);
+    const between = separator ?? <ChevronRight className="h-4 w-4" />;
+
     return (
-        <div className="flex flex-row justify-between">
+        <div className={twMerge("flex flex-row flex-wrap items-center gap-1", className)}>
             {items.map((item, index) => (
-                <div
-                    key={`${item.label}-${index}`}
-                    className="flex items-center"
-                >
-                    <Link to={item.link ?? item.label.toLowerCase().trim()}>
-                        <div className="group flex items-center px-2 py-1 text-center transition-all">
-                            <span className="group-hover:underline">
-                                {item.label}
-                            </span>
-                        </div>
-                    </Link>
-                    {index < items.length - 1 && (
-                        <ChevronRight className="text-text-muted" />
+                <Fragment key={index}>
+                    {index > 0 && (
+                        <span className="flex items-center text-text-muted mx-1" aria-hidden>
+                            {between}
+                        </span>
                     )}
-                </div>
+                    {item}
+                </Fragment>
             ))}
         </div>
     );

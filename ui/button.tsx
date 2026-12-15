@@ -9,8 +9,9 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const schemes: Record<ButtonScheme, string> = {
   default: "border",
-  primary: "bg-primary text-background dark:text-text",
-  anti: "bg-error text-background dark:text-text",
+  // Filled schemes sit on a dark fill in both themes, so their text is always white
+  primary: "bg-primary text-white",
+  anti: "bg-error text-white",
 };
 
 /**

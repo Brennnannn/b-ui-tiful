@@ -30,4 +30,6 @@ export default [
       "react/react-in-jsx-scope": "off",
     },
   },
+  // Build and docs scripts run in Node
+  { files: ["scripts/**", "*.config.*"], languageOptions: { globals: { ...globals.node } } },
 ];

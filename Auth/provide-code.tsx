@@ -2,7 +2,6 @@ import { AuthBase } from "./auth-base";
 import { Button } from "../ui/button";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
-import { required } from "../Forms/form-validations";
 import { useState } from "react";
 
 type formShape = {
@@ -53,7 +52,7 @@ export function ProvideCode({ onSubmit, onSuccess, onSignOut }: ProvideCodeProps
                 <p className="text-sm text-text-muted text-center">
                     Enter the 6-digit code from your authenticator app.
                 </p>
-                <FormField fieldName="code" label="Verification Code" placeholder="6-digit code" validation={required} />
+                <FormField fieldName="code" label="Verification Code" placeholder="6-digit code" required />
                 <div className="flex gap-4 w-full justify-center">
                     <Button
                         className="px-6"
@@ -64,12 +63,13 @@ export function ProvideCode({ onSubmit, onSuccess, onSignOut }: ProvideCodeProps
                     </Button>
                 </div>
                 {onSignOut && (
-                    <p
-                        className="text-center underline cursor-pointer text-text-muted"
+                    <button
+                        type="button"
+                        className="self-center underline cursor-pointer text-text-muted"
                         onClick={onSignOut}
                     >
                         Sign out
-                    </p>
+                    </button>
                 )}
             </AuthBase>
         </FormWrapper>

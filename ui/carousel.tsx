@@ -45,7 +45,8 @@ function useCarousel() {
 /**
  * Root carousel container powered by Embla Carousel.
  * Provides carousel context (scroll state, API) to child components.
- * Supports keyboard navigation via arrow keys.
+ * Focusable, with keyboard navigation by arrow keys (left/right, or up/down when vertical) anywhere
+ * inside it except in text fields. Pass `aria-label` to name it (default "Carousel").
  *
  * @param {"horizontal" | "vertical"} [orientation="horizontal"] - Scroll direction
  * @param {CarouselOptions} [opts] - Embla carousel options passed directly to the engine
@@ -103,17 +104,21 @@ function Carousel({
     api?.scrollNext()
   }, [api])
 
+  const [prevKey, nextKey] = orientation === "vertical" ? ["ArrowUp", "ArrowDown"] : ["ArrowLeft", "ArrowRight"]
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (event.key === "ArrowLeft") {
+      // Arrow keys inside a text field or select move the caret or choice, not the slides
+      const target = event.target as HTMLElement
+      if (target.closest("input, textarea, select, [contenteditable='true']")) return
+      if (event.key === prevKey) {
         event.preventDefault()
         scrollPrev()
-      } else if (event.key === "ArrowRight") {
+      } else if (event.key === nextKey) {
         event.preventDefault()
         scrollNext()
       }
     },
-    [scrollPrev, scrollNext]
+    [prevKey, nextKey, scrollPrev, scrollNext]
   )
 
   React.useEffect(() => {
@@ -143,6 +148,8 @@ function Carousel({
         className={twMerge("relative", className)}
         role="region"
         aria-roledescription="carousel"
+        aria-label="Carousel"
+        tabIndex={0}
         {...props}
       >
         {children}

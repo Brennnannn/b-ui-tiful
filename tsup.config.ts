@@ -9,7 +9,7 @@ import { defineConfig } from 'tsup'
 const ownCss = new Map<string, string>()
 
 export default defineConfig({
-  entry: ['index.ts'],
+  entry: ['index.ts', 'note.ts', 'react-router.ts'],
   format: ['esm'],
   dts: true,
   clean: true,

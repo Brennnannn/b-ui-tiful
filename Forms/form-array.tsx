@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import { FormField } from "./form-fields";
 import { useFormFull } from "./form-wrapper";
 import { Button } from "../ui/button";
@@ -59,9 +59,16 @@ export function FormArray<TItem extends object>({
     const items = getFormField(fieldName) as TItem[] | undefined;
     const normalizedItems = Array.isArray(items) ? items : [];
 
+    // Strict mode runs this twice against the same empty list; the ref keeps it to one fill
+    const filling = useRef(false);
     useEffect(() => {
         if (minimumItems < 1) return;
-        if (normalizedItems.length >= minimumItems) return;
+        if (normalizedItems.length >= minimumItems) {
+            filling.current = false;
+            return;
+        }
+        if (filling.current) return;
+        filling.current = true;
 
         for (let i = normalizedItems.length; i < minimumItems; i++) {
             insertArrayItem(fieldName, createItem());
@@ -75,7 +82,7 @@ export function FormArray<TItem extends object>({
                     key={index}
                     value={{ getFieldPath: (childFieldName: string) => `${fieldName}.${index}.${childFieldName}` }}
                 >
-                    <div className={itemClassName ?? "border rounded-xl p-4 flex flex-col gap-2"}>
+                    <div className={itemClassName ?? "border rounded-xl p-(--card-pad) flex flex-col gap-2"}>
                         <div className="flex items-center justify-between">
                             <h3 className="font-medium text-sm">{itemHeader ? itemHeader(index) : `Item ${index + 1}`}</h3>
                             {normalizedItems.length > minimumItems && (
@@ -99,6 +106,24 @@ export function FormArray<TItem extends object>({
     )
 }
 
+/**
+ * Resolves a leaf key to its full path within the current `FormArray` item, for fields
+ * `ArrayField` doesn't cover (a `SelectField`, or one that reads a sibling's value).
+ *
+ * @example
+ * ```tsx
+ * const path = useArrayFieldPath();
+ * <SelectField fieldName={path("type")} options={options} />
+ * ```
+ */
+export function useArrayFieldPath() {
+    const context = useContext(ArrayFieldContext);
+    if (!context) {
+        throw new Error("useArrayFieldPath must be used within a FormArray item");
+    }
+    return context.getFieldPath;
+}
+
 // Omit per member, so FormField's type union (password + visible, or any other type) survives
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
@@ -118,7 +143,7 @@ type ArrayFieldProps = DistributiveOmit<React.ComponentProps<typeof FormField<Re
  * @example
  * ```tsx
  * <FormArray fieldName="contacts" createItem={() => ({ name: '' })}>
- *   <ArrayField fieldName="name" label="Name" validation={required} />
+ *   <ArrayField fieldName="name" label="Name" required />
  * </FormArray>
  * ```
  */

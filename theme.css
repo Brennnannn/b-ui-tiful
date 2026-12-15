@@ -5,8 +5,8 @@
  *   @import "b-ui-tiful/theme.css";
  *
  * It points Tailwind at the package's built components (so their classes are generated) and
- * defines the color tokens they use. To retheme, override the plain variables (--background,
- * --text, …) or the --color-* tokens in your own CSS after this import.
+ * defines the color and spacing tokens they use. To retheme, override the plain variables
+ * (--background, --text, --layout-pad, …) or the --color-* tokens in your own CSS after this import.
  */
 
 @source "./dist";
@@ -40,10 +40,97 @@
     --trim: theme("colors.gray.200");
 }
 
-/* A bare `border` (or divide) is the theme's trim, not Tailwind 4's default of currentColor */
+/*
+ * Spacing that scales with the screen. Tune the -base/-sm/-lg values (below sm, from sm, from lg);
+ * components read the live --layout-pad and --card-pad, which switch at each breakpoint, so one
+ * class (p-(--card-pad)) carries all three sizes and a plain p-* override replaces all of them.
+ * --layout-pad: a Layout's edge, between the page and its content.
+ * --card-pad:   the inside of a surface that holds content (Card, a table's cells, a note).
+ */
+:root {
+    --layout-pad-base: 0.5rem;
+    --layout-pad-sm: 1rem;
+    --layout-pad-lg: 1.5rem;
+    --card-pad-base: 0.75rem;
+    --card-pad-sm: 1rem;
+    --card-pad-lg: 1.25rem;
+
+    --layout-pad: var(--layout-pad-base);
+    --card-pad: var(--card-pad-base);
+
+    @variant sm {
+        --layout-pad: var(--layout-pad-sm);
+        --card-pad: var(--card-pad-sm);
+    }
+
+    @variant lg {
+        --layout-pad: var(--layout-pad-lg);
+        --card-pad: var(--card-pad-lg);
+    }
+}
+
+/*
+ * Flex shortcuts for the app's own containers: common combinations under one name. Nothing is flex
+ * by default; these are opt-in. Each part can still be overridden by a plain utility on the same
+ * element (`stack gap-4`, `row items-start`, `row flex-wrap`), since single-property utilities win.
+ *   stack:  a column with the standard gap.
+ *   row:    a row, items centred on the cross axis, with the standard gap.
+ *   center: content centred both ways.
+ */
+@utility stack {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(2);
+}
+
+@utility row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: --spacing(2);
+}
+
+@utility center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
 @layer base {
+    /* Text is the theme's text color everywhere unless an element says otherwise (no text-text needed) */
+    html, :host {
+        color: var(--color-text);
+        /*
+         * Scrollbars in the theme's colors: a trim thumb on a background track. scrollbar-color
+         * inherits, so every scroll box gets it; follows light and dark through the variables.
+         */
+        scrollbar-color: var(--color-trim) var(--color-background);
+    }
+
+    /*
+     * One keyboard-focus look for every control (buttons, links, checkboxes, custom controls), in the
+     * theme's primary, instead of each browser's default (an orange accent on Windows). Shown only
+     * for keyboard focus. Text fields hide it and use their own border and ring instead.
+     */
+    :focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: 2px;
+    }
+
+    /* A bare `border` (or divide) is the theme's trim, not Tailwind 4's default of currentColor */
     *, ::after, ::before, ::backdrop, ::file-selector-button {
         border-color: var(--color-trim);
+    }
+
+    /*
+     * A Layout's children keep their content size, and one given flex-1 can shrink to what's left
+     * (flex items otherwise refuse to go below their content and overflow). :where() keeps this at
+     * zero specificity, so a child's own min-h-*, shrink or flex utilities still win.
+     */
+    :where([data-layout]) > * {
+        flex-shrink: 0;
+        min-height: 0;
+        min-width: 0;
     }
 }
 

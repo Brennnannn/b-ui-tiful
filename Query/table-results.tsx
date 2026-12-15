@@ -1,7 +1,5 @@
 //TODO: get loading to run through results / add skeleton loading
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import React from "react";
-import { Button } from "../ui/button";
 import { twMerge } from "tailwind-merge";
 import { Scroll } from "../ui/scroll";
 
@@ -9,7 +7,8 @@ interface SearchResultsProps {
     headers: string[];
     children: React.ReactNode;
     colSpan?: number;
-    range?: [number, number];
+    page?: number;
+    pageSize?: number;
     overflow?: boolean;
 }
 
@@ -17,28 +16,30 @@ interface SearchResultsProps {
 /**
  * Renders a scrollable table with sticky column headers and row children.
  * Shows "No Results Found" when no children are provided.
- * Pass `range` to apply client-side pagination slicing before rendering.
+ * Pass `pageSize` (and `page`) to page through the rows on the client; leave it out when the
+ * app already fetched one page (server paging with `SearchPagination`).
  *
  * @param {string[]} headers - Column header labels (rendered as `<th>` elements)
  * @param {React.ReactNode} children - Row elements, typically `TableRow`
  * @param {number} [colSpan] - Override colspan on the empty-state cell (defaults to headers.length)
- * @param {number[]} [range] - Inclusive `[low, high]` slice indices for client-side pagination
+ * @param {number} [page=0] - Page to show when slicing on the client, counting from 0
+ * @param {number} [pageSize] - Rows per page; set it only for client-side paging
  * @param {boolean} [overflow=true] - Whether the table wrapper scrolls; set false to clip with ellipsis
  *
  * @example
  * ```tsx
- * <TableResults headers={["Name", "DOB"]} range={[0, 9]}>
+ * <TableResults headers={["Name", "DOB"]} page={pager.page} pageSize={pager.pageSize}>
  *   <TableRow><span>Alice</span><span>1990-01-01</span></TableRow>
  * </TableResults>
  * ```
  */
 
-export function TableResults({ headers, children, colSpan, range, overflow = true }: SearchResultsProps) {
+export function TableResults({ headers, children, colSpan, page = 0, pageSize, overflow = true }: SearchResultsProps) {
     const hasRows = React.Children.count(children) > 0;
 
-    // Apply client-side pagination if range is provided
-    const paginatedChildren = range
-        ? React.Children.toArray(children).slice(range[0], range[1] + 1)
+    // Client-side paging only when a page size is given
+    const paginatedChildren = pageSize
+        ? React.Children.toArray(children).slice(page * pageSize, (page + 1) * pageSize)
         : children;
 
     return (
@@ -50,7 +51,7 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
                             <th
                                 key={idx}
                                 className={
-                                    `px-6 py-3 text-left text-xs font-medium uppercase tracking-wider`
+                                    `px-(--card-pad) py-3 text-left text-xs font-medium uppercase tracking-wider`
                                 }
                             >
                                 {title}
@@ -63,7 +64,7 @@ export function TableResults({ headers, children, colSpan, range, overflow = tru
                         <tr>
                             <td
                                 colSpan={colSpan || headers.length}
-                                className="px-6 py-4 text-center italic text-text-muted"
+                                className="px-(--card-pad) py-4 text-center italic text-text-muted"
                             >
                                 No Results Found
                             </td>
@@ -86,7 +87,8 @@ interface TableRowProps {
 
 /**
  * Renders a `<tr>` where each direct child is wrapped in a `<td>`.
- * Adds pointer cursor and hover highlight when `onClick` is provided.
+ * Adds pointer cursor and hover highlight when `onClick` is provided, and makes the row reachable
+ * by keyboard: Tab focuses it, Enter or Space runs `onClick`.
  *
  * @param {() => void} [onClick] - Row click handler; enables interactive styling
  * @param {React.ReactNode} children - Cell content elements, one per column
@@ -111,11 +113,19 @@ export function TableRow({ onClick, children, className }: TableRowProps) {
         <tr
             className={rowClass}
             onClick={onClick}
+            tabIndex={onClick ? 0 : undefined}
+            onKeyDown={onClick ? (e) => {
+                // Only the row itself: a button or input inside it handles its own keys
+                if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                    e.preventDefault();
+                    onClick();
+                }
+            } : undefined}
         >
             {React.Children.map(children, (child, idx) => (
                 <td
                     key={idx}
-                    className={twMerge('px-6 py-4', className)}
+                    className={twMerge('px-(--card-pad) py-4', className)}
                 >
                     {child}
                 </td>
@@ -124,66 +134,3 @@ export function TableRow({ onClick, children, className }: TableRowProps) {
     );
 };
 
-
-
-const pageSize = 10;
-
-interface PaginationProps {
-    total: number;
-    range: [number, number];
-    setRange: (range: [number, number]) => void;
-}
-
-
-/**
- * Renders prev/next pagination controls for a `[low, high]` range state.
- * Hidden when the total fits on a single page (`total <= 10` and on page 1).
- * Page size is fixed at 10.
- *
- * @param {number} total - Total number of items across all pages
- * @param {number[]} range - Current inclusive `[low, high]` indices
- * @param {(range: [number, number]) => void} setRange - Updates the active range
- *
- * @example
- * ```tsx
- * <SearchPagination total={resultsLength} range={range} setRange={setRange} />
- * ```
- */
-
-export function SearchPagination({ total, range, setRange }: PaginationProps) {
-    // A new total (a new search) goes back to the first page; range and setRange are read, not watched
-    const resetToFirstPage = React.useEffectEvent(() => {
-        // For Supabase, range is inclusive: [low, high] = [0, 9] for first 10
-        if (total > pageSize && (range[0] !== 0 || range[1] !== pageSize - 1)) {
-            setRange([0, pageSize - 1]);
-        }
-    });
-
-    React.useEffect(() => {
-        resetToFirstPage();
-    }, [total]);
-
-    // Only hide if total <= 10 AND on the first page
-    if (total <= pageSize && range[0] === 0) return null;
-    const canPrev = range[0] > 0;
-    const canNext = range[1] < total - 1;
-    return (
-        <div className="flex items-center space-x-2 mt-4">
-            <Button
-                onClick={() => canPrev && setRange([range[0] - pageSize, range[1] - pageSize])}
-                disabled={!canPrev}
-            >
-                <ChevronLeft className="h-4 w-4" />
-            </Button>
-            <span className="text-lg font-medium">
-                {range[0] + 1} - {Math.min(range[1] + 1, total)}
-            </span>
-            <Button
-                onClick={() => canNext && setRange([range[0] + pageSize, range[1] + pageSize])}
-                disabled={!canNext}
-            >
-                <ChevronRight className="h-4 w-4" />
-            </Button>
-        </div>
-    );
-};

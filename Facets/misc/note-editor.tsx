@@ -22,6 +22,7 @@ import {
 } from '@mdxeditor/editor';
 import '@mdxeditor/editor/style.css';
 import './note-editor.css';
+import type { NoteEditorProps } from './note';
 
 // Created once: MDXEditor reads its plugin list on mount only, so the toolbar is
 // always registered and shown/hidden with a class instead.
@@ -52,18 +53,10 @@ const plugins = [
     }),
 ];
 
-type NoteEditorProps = {
-    content: string;
-    updateContent: (content: string) => void;
-    readonly?: boolean;
-    expanded?: boolean;
-    /** Rendered in place of the editor when `content` cannot be parsed as markdown. */
-    fallback: React.ReactNode;
-}
 
 /**
  * Markdown editor body for `NoteFull`. The toolbar shows only when `expanded` and editable;
- * markdown shortcuts work either way. Loaded lazily by `NoteFull` — import that instead.
+ * markdown shortcuts work either way. Apps use `MarkdownEditor` from `b-ui-tiful/note`, which loads this lazily.
  *
  * @example
  * <NoteEditor content={notes} updateContent={setNotes} expanded fallback={<textarea />} />
@@ -113,14 +106,28 @@ export function NoteEditor({ content, updateContent, readonly = false, expanded 
     );
 }
 
+/**
+ * Dark when `<html>` has `data-theme="dark"`, light when it has `data-theme="light"`, and the
+ * system preference otherwise. Tracks changes to either.
+ */
 function usePrefersDark() {
-    const [dark, setDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark = () => {
+        const theme = document.documentElement.dataset.theme;
+        if (theme === 'dark' || theme === 'light') return theme === 'dark';
+        return window.matchMedia('(prefers-color-scheme: dark)').matches;
+    };
+    const [dark, setDark] = useState(isDark);
 
     useEffect(() => {
+        const update = () => setDark(isDark());
         const query = window.matchMedia('(prefers-color-scheme: dark)');
-        const handleChange = (e: MediaQueryListEvent) => setDark(e.matches);
-        query.addEventListener('change', handleChange);
-        return () => query.removeEventListener('change', handleChange);
+        query.addEventListener('change', update);
+        const observer = new MutationObserver(update);
+        observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+        return () => {
+            query.removeEventListener('change', update);
+            observer.disconnect();
+        };
     }, []);
 
     return dark;

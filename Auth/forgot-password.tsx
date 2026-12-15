@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "../ui/button";
 import { FormWrapper } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
-import { email, required, validator } from "../Forms/form-validations";
+import { email } from "../Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useCaptcha } from "./use-captcha";
 
 type formShape = {
     email: string;
@@ -18,7 +18,6 @@ const EMPTY_FORM: formShape = { email: '' };
 type ForgotPasswordProps = authPageProps & {
     onSubmit: (data: formShape, captchaToken?: string) => Promise<{ error?: string; message?: string }>;
     onSuccess?: () => void;
-    captchaSiteKey?: string;
 }
 
 const DEFAULT_SUCCESS_MESSAGE = 'Recovery email sent. Check your inbox — if you don\'t see it, check spam and wait a few minutes.';
@@ -30,7 +29,7 @@ const DEFAULT_SUCCESS_MESSAGE = 'Recovery email sent. Check your inbox — if yo
  *
  * @param onSubmit Handler that sends the reset email and returns `{ error?, message? }`.
  * @param onSuccess Optional callback fired after a successful submission.
- * @param captchaSiteKey Optional Turnstile site key; its token is passed to `onSubmit`.
+ * With an `AuthProvider` captcha, submitting needs it solved, and its token is passed to `onSubmit`.
  *
  * @example
  * ```tsx
@@ -39,22 +38,20 @@ const DEFAULT_SUCCESS_MESSAGE = 'Recovery email sent. Check your inbox — if yo
  * />
  * ```
  */
-export function ForgotPassword({ signIn = false, signUp = true, onSubmit, onSuccess, captchaSiteKey }: ForgotPasswordProps) {
+export function ForgotPassword({ signIn = false, signUp = true, onSubmit, onSuccess }: ForgotPasswordProps) {
 
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
     const [successMsg, setSuccessMsg] = useState<string | undefined>();
-    const [captchaToken, setCaptchaToken] = useState<string | undefined>();
-    const captchaRef = useRef<TurnstileInstance>(undefined);
+    const captcha = useCaptcha();
 
     async function handleSubmit(data: formShape) {
         setErrorMsg(undefined);
-        if (captchaSiteKey && !captchaToken) {
+        if (captcha.missing) {
             setErrorMsg("Please complete the verification check.");
             return;
         }
-        const result = await onSubmit(data, captchaToken);
-        captchaRef.current?.reset();
-        setCaptchaToken(undefined);
+        const result = await onSubmit(data, captcha.token);
+        captcha.reset();
         if (result.error) {
             setErrorMsg(result.error);
         } else {
@@ -78,17 +75,10 @@ export function ForgotPassword({ signIn = false, signUp = true, onSubmit, onSucc
                     fieldName="email"
                     label="Email"
                     type="email"
-                    validation={(value) => validator({ value, conditions: [required, email] })}
+                    required
+                    validation={email}
                 />
-                {captchaSiteKey && (
-                    <Turnstile
-                        ref={captchaRef}
-                        siteKey={captchaSiteKey}
-                        onSuccess={setCaptchaToken}
-                        onExpire={() => setCaptchaToken(undefined)}
-                        className="flex justify-center"
-                    />
-                )}
+                {captcha.element && <div className="flex justify-center">{captcha.element}</div>}
                 <div className="flex gap-4 w-full justify-center">
                     <Button
                         scheme='primary'

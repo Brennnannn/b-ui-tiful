@@ -1,7 +1,7 @@
 {
   "name": "b-ui-tiful",
   "version": "2.4.0",
-  "description": "React 19 + Tailwind 4 components: frames, forms, query tables, calendars, nav and auth pages.",
+  "description": "React 19 + Tailwind 4 components: layouts, forms, query tables, calendars, alerts, nav data and auth pages, with JSDoc-extracted docs for agents.",
   "type": "module",
   "license": "MIT",
   "repository": {
@@ -21,6 +21,14 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./note": {
+      "types": "./dist/note.d.ts",
+      "import": "./dist/note.js"
+    },
+    "./react-router": {
+      "types": "./dist/react-router.d.ts",
+      "import": "./dist/react-router.js"
+    },
     "./theme.css": "./theme.css",
     "./package.json": "./package.json"
   },
@@ -28,6 +36,8 @@
     "dist",
     "theme.css",
     "index.ts",
+    "note.ts",
+    "react-router.ts",
     "constants.ts",
     "Auth",
     "Facets",
@@ -37,6 +47,7 @@
     "Time",
     "context",
     "ui",
+    "docs",
     "CHANGELOG.md"
   ],
   "sideEffects": [
@@ -46,37 +57,57 @@
     "build": "tsup",
     "lint": "eslint .",
     "check-types": "tsc --noEmit",
-    "prepublishOnly": "pnpm check-types && pnpm build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "docs": "node scripts/docs.mjs",
+    "docs:check": "node scripts/docs.mjs --check",
+    "prepublishOnly": "pnpm check-types && pnpm lint && pnpm test && pnpm docs:check && pnpm build",
     "pack:local": "pnpm build && pnpm pack --pack-destination .pack"
   },
   "dependencies": {
-    "@marsidev/react-turnstile": "^1.6.2",
-    "@mdxeditor/editor": "^4.3.1",
     "date-fns": "^3.3.1",
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.17.0",
     "tailwind-merge": "^3.4.1"
   },
   "peerDependencies": {
+    "@mdxeditor/editor": "^4.3.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "react-router-dom": "^7.0.0"
+    "react-router-dom": "^7.16.0"
+  },
+  "peerDependenciesMeta": {
+    "@mdxeditor/editor": {
+      "optional": true
+    },
+    "react-router-dom": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@eslint/js": "^9.39.1",
+    "@mdxeditor/editor": "^4.3.1",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.20.8",
     "@types/react": "^19.2.5",
     "@types/react-dom": "^19.2.3",
+    "axe-core": "^4.14.1",
     "eslint": "^9.39.1",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-react": "^7.37.5",
     "eslint-plugin-react-hooks": "^7.0.1",
     "globals": "^16.5.0",
+    "jsdom": "^31.3.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "react-router-dom": "^7.18.4",
     "tsup": "^8.5.1",
     "typescript": "5.9.2",
-    "typescript-eslint": "^8.50.0"
+    "typescript-eslint": "^8.50.0",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@9.15.9",
   "engines": {

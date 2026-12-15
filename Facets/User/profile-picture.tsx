@@ -23,7 +23,7 @@ export function ProfilePicture({
     const inputRef = useRef<HTMLInputElement>(null);
 
     const handleClick = () => {
-        if (!readonly && inputRef.current) inputRef.current.click();
+        inputRef.current?.click();
     };
 
     const cropAndResizeImage = (src: string, callback: (dataUrl: string) => void) => {
@@ -60,29 +60,38 @@ export function ProfilePicture({
         }
     };
 
-    return (
-        <div
-            className={`relative inline-block flex-shrink-0 rounded-lg overflow-hidden bg-background shadow ${sizeMap[size]} ${!readonly ? 'cursor-pointer hover:opacity-80' : ''}`}
-            onClick={handleClick}
-            aria-label="profile picture"
-        >
-            {imageUrl ? (
-                <img src={imageUrl} alt="profile picture" className="w-full h-full rounded-lg" />
-            ) : (
-                <div className="flex items-center justify-center w-full h-full">
-                    <UserRound className="text-text-muted w-2/3 h-2/3" />
-                </div>
-            )}
-            {!readonly && (
-                <input
-                    ref={inputRef}
-                    type="file"
-                    accept="image/jpeg,image/png"
-                    className="invisible"
-                    onChange={handleChange}
-                    tabIndex={-1}
-                />
-            )}
+    const className = `relative inline-block flex-shrink-0 rounded-lg overflow-hidden bg-background shadow ${sizeMap[size]}`;
+    const picture = imageUrl ? (
+        <img src={imageUrl} alt="Profile picture" className="w-full h-full rounded-lg" />
+    ) : (
+        <div className="flex items-center justify-center w-full h-full">
+            <UserRound className="text-text-muted w-2/3 h-2/3" aria-hidden />
         </div>
+    );
+
+    if (readonly) return <div className={className}>{picture}</div>;
+
+    // Editable: a real button (focusable, Enter/Space) that opens the hidden file input beside it
+    return (
+        <>
+            <button
+                type="button"
+                className={`${className} cursor-pointer hover:opacity-80 p-0`}
+                onClick={handleClick}
+                aria-label="Change profile picture"
+                title="Change profile picture"
+            >
+                {picture}
+            </button>
+            <input
+                ref={inputRef}
+                type="file"
+                accept="image/jpeg,image/png"
+                className="hidden"
+                onChange={handleChange}
+                tabIndex={-1}
+                aria-hidden
+            />
+        </>
     );
 }

@@ -1,7 +1,7 @@
-import { createContext, useContext, useReducer, useState } from "react";
+import { createContext, useContext, useEffect, useEffectEvent, useReducer, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { inputValue } from "./form-fields";
-import { validator } from "./form-validations";
+import { validator, type Validator } from "./form-validations";
 
 /** Values a path stops at: it never descends into these. */
 type Leaf = string | number | boolean | bigint | symbol | null | undefined | Date | File | Blob
@@ -45,10 +45,12 @@ export type FormContextType = {
     setField: (value: inputValue) => void;
     errors?: string[];
     setErrors: (params: SetErrorParams) => void;
+    /** Drops the field's validator, so a field that's no longer rendered can't block submit. */
+    clearErrors: () => void;
 };
 
 export type SetErrorParams = {
-    errors: validator[];
+    errors: Validator[];
     messages?: string[];
 };
 
@@ -158,6 +160,8 @@ type FormWrapperProps<TForm extends object> = {
     children: React.ReactNode;
     className?: string;
     onSubmit?: (form: TForm) => void;
+    /** Called with the whole form after each change (typing, `setFormField`, array edits); not on a reset from a new `initial`. */
+    onChange?: (form: TForm) => void;
 };
 
 /**
@@ -166,7 +170,9 @@ type FormWrapperProps<TForm extends object> = {
  * - the full form, read with `useFormFull<TForm>()` (used by `FormArray` and custom consumers)
  *
  * Runs all registered field validators on submit and blocks the `onSubmit` callback if any fail.
- * Resets form state and clears errors when `initial` reference changes.
+ * Resets form state and clears errors when `initial` reference changes. The `<form>` is
+ * `noValidate`: the package's validators are the only checks, so a stray `required` or `min`
+ * attribute can't pop up the browser's own bubble in a different style.
  *
  * @param {TForm} initial - Initial form values; must be a stable reference to avoid reset loops
  * @param {React.ReactNode} children - Form field components (`FormField`, `FormArray`, etc.)
@@ -176,21 +182,22 @@ type FormWrapperProps<TForm extends object> = {
  *
  * @param {string} [className] - Classes merged onto the underlying `<form>` element
  * @param {(form: TForm) => void} [onSubmit] - Callback invoked with the validated form; not called on validation failure
+ * @param {(form: TForm) => void} [onChange] - Called with the form after every change, for apps that save as you type
  *
  * @example
  * ```tsx
  * <FormWrapper initial={{ name: '', email: '' }} onSubmit={handleSave}>
- *   <FormField fieldName="name" label="Name" validation={required} />
- *   <FormField fieldName="email" label="Email" type="email" validation={email} />
+ *   <FormField fieldName="name" label="Name" required />
+ *   <FormField fieldName="email" label="Email" type="email" required validation={email} />
  *   <Button type="submit">Save</Button>
  * </FormWrapper>
  * ```
  */
-export function FormWrapper<TForm extends object>({ initial, children, className, onSubmit }: FormWrapperProps<TForm>) {
+export function FormWrapper<TForm extends object>({ initial, children, className, onSubmit, onChange }: FormWrapperProps<TForm>) {
 
     type FieldError = {  //Error payload, keyed by field in reducer action
         messages?: string[];
-        validation: validator;
+        validation: Validator;
     }
 
     type ErrorState = Record<string, FieldError | null>;
@@ -239,6 +246,12 @@ export function FormWrapper<TForm extends object>({ initial, children, className
         setInitialized(initial);
     }
 
+    // Every new form value is a change, except the ones that are `initial` itself (mount, reset)
+    const notifyChange = useEffectEvent((next: TForm) => onChange?.(next));
+    useEffect(() => {
+        if (form !== initialized) notifyChange(form);
+    }, [form, initialized]);
+
     const scopedContext = (fieldName: string): FormContextType => {
         return {
             field: getByPath(form, fieldName) as inputValue, //Get the value of the specified field
@@ -250,7 +263,8 @@ export function FormWrapper<TForm extends object>({ initial, children, className
                     validation: (value) => validator({ value, conditions: errors })
                 };
                 dispatchErrors({ type: fieldName, value: newError });
-            }
+            },
+            clearErrors: () => dispatchErrors({ type: fieldName, value: null })
         };
     }
 
@@ -289,6 +303,7 @@ export function FormWrapper<TForm extends object>({ initial, children, className
         <FormFullContext.Provider value={full}>
             <FormContext.Provider value={scopedContext}>
                 <form className={twMerge("contents", className)}
+                    noValidate
                     onSubmit={e => attemptSubmit(e)}
                 >
                     {children}

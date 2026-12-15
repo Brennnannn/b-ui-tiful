@@ -1,11 +1,11 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { AuthBase } from "./auth-base";
 import { Button } from "../ui/button";
 import { FormWrapper, useFormFull } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
-import { email, eq, minLength, required, validator } from "../Forms/form-validations";
+import { email, eq, minLength } from "../Forms/form-validations";
 import { authPageProps } from "./authPageInterface";
-import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useCaptcha } from "./use-captcha";
 
 export type signUpFormShape = {
     firstName: string;
@@ -22,7 +22,6 @@ const EMPTY_FORM: signUpFormShape = { firstName: '', lastName: '', email: '', pa
 type SignUpProps = Omit<authPageProps, "supabase"> & {
     onSubmit: (data: signUpFormShape, captchaToken?: string) => Promise<{ error?: string }>;
     onSuccess?: () => void;
-    captchaSiteKey?: string;
 }
 
 type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
@@ -37,7 +36,7 @@ type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
  *
  * @param onSubmit Handler that creates the account and returns `{ error? }`.
  * @param onSuccess Optional callback fired after successful sign-up.
- * @param captchaSiteKey Optional Turnstile site key; its token is passed to `onSubmit`.
+ * With an `AuthProvider` captcha, submitting needs it solved, and its token is passed to `onSubmit`.
  *
  * @example
  * ```tsx
@@ -47,20 +46,18 @@ type SignUpFieldsProps = Partial<Omit<authPageProps, "supabase">> & {
  * />
  * ```
  */
-export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = true, captchaSiteKey }: SignUpProps) {
+export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = true }: SignUpProps) {
     const [errorMsg, setErrorMsg] = useState<string | undefined>();
-    const [captchaToken, setCaptchaToken] = useState<string | undefined>();
-    const captchaRef = useRef<TurnstileInstance>(undefined);
+    const captcha = useCaptcha();
 
     async function handleSubmit(data: signUpFormShape) {
         setErrorMsg(undefined);
-        if (captchaSiteKey && !captchaToken) {
+        if (captcha.missing) {
             setErrorMsg("Please complete the verification check.");
             return;
         }
-        const result = await onSubmit(data, captchaToken);
-        captchaRef.current?.reset();
-        setCaptchaToken(undefined);
+        const result = await onSubmit(data, captcha.token);
+        captcha.reset();
         if (result.error) {
             setErrorMsg(result.error);
         } else {
@@ -74,15 +71,7 @@ export function SignUp({ onSubmit, onSuccess, forgotPassword = true, signIn = tr
                 forgotPassword={forgotPassword}
                 signIn={signIn}
                 error={errorMsg}
-                captcha={captchaSiteKey && (
-                    <Turnstile
-                        ref={captchaRef}
-                        siteKey={captchaSiteKey}
-                        onSuccess={setCaptchaToken}
-                        onExpire={() => setCaptchaToken(undefined)}
-                        className="flex justify-center"
-                    />
-                )}
+                captcha={captcha.element && <div className="flex justify-center">{captcha.element}</div>}
             />
         </FormWrapper>
     )
@@ -95,24 +84,26 @@ function SignUpFields({ forgotPassword = true, signIn = true, error, captcha }: 
     return (
         <AuthBase title="Create Account" forgotPassword={forgotPassword} signUp={false} signIn={signIn} error={error}>
             <div className="flex flex-col sm:flex-row sm:gap-2">
-                <FormField fieldName="firstName" label="First Name" validation={required} />
-                <FormField fieldName="lastName" label="Last Name" validation={required} />
+                <FormField fieldName="firstName" label="First Name" required />
+                <FormField fieldName="lastName" label="Last Name" required />
             </div>
 
-            <FormField fieldName="email" label="Email" type="email" validation={email} />
+            <FormField fieldName="email" label="Email" type="email" required validation={email} />
 
             <div className="flex flex-col sm:flex-row sm:gap-2">
                 <FormField
                     fieldName="password"
                     label="Password"
                     type="password"
-                    validation={(value) => validator({ value, conditions: [minLength(8)] })} />
+                    required
+                    validation={minLength(8)} />
 
                 <FormField
                     fieldName="confirmPassword"
                     label="Confirm Password"
                     type="password"
-                    validation={(value) => validator({ value, conditions: [eq(password)] })}
+                    required
+                    validation={eq(password)}
                 />
             </div>
 

@@ -1,10 +1,10 @@
 import { inputValue } from "./form-fields";
 
-export type validator = (value: inputValue) => string[] | undefined;
+export type Validator = (value: inputValue) => string[] | undefined;
 
 interface validationParams {
     value: inputValue;
-    conditions: validator[];
+    conditions: Validator[];
 }
 
 export const validator = ({ value, conditions }: validationParams) => {
@@ -28,7 +28,7 @@ export const required = (value: inputValue) => {
     return undefined;
 }
 
-export const minLength = (min: number): validator => {
+export const minLength = (min: number): Validator => {
     return (value: inputValue) => {
         if (!hasInputData(value)) return undefined;
         const text = String(value);
@@ -37,7 +37,7 @@ export const minLength = (min: number): validator => {
     }
 }
 
-export const maxLength = (max: number): validator => {
+export const maxLength = (max: number): Validator => {
     return (value: inputValue) => {
         if (!hasInputData(value)) return undefined;
         const text = String(value);
@@ -74,7 +74,29 @@ export const hasLowerCase = (value: inputValue) => {
     return undefined;
 }
 
-export const matchesPattern = (pattern: RegExp, message: string): validator => {
+/**
+ * A number within `[min, max]` (either end optional, both inclusive). Text that isn't a number
+ * fails with "Must be a number". Pair it with a `type="text" inputMode="numeric"` field: the
+ * package's validation replaces the browser's own number checks.
+ *
+ * @example
+ * ```tsx
+ * <FormField fieldName="seconds" inputMode="numeric" validation={numberRange(1, 600)} />
+ * ```
+ */
+export const numberRange = (min?: number, max?: number): Validator => {
+    const range = min !== undefined && max !== undefined ? `between ${min} and ${max}`
+        : min !== undefined ? `at least ${min}` : `at most ${max}`;
+    return (value: inputValue) => {
+        if (!hasInputData(value)) return undefined;
+        const number = Number(String(value).trim());
+        if (!Number.isFinite(number)) return ["Must be a number"];
+        if ((min !== undefined && number < min) || (max !== undefined && number > max)) return [`Must be ${range}`];
+        return undefined;
+    }
+}
+
+export const matchesPattern = (pattern: RegExp, message: string): Validator => {
     return (value: inputValue) => {
         if (!hasInputData(value)) return undefined;
         const text = String(value);
@@ -110,7 +132,7 @@ export const url = (value: inputValue) => {
 }
 
 
-export const eq = (password: string): validator => {
+export const eq = (password: string): Validator => {
     return (value: inputValue) => {
         if (!hasInputData(value)) return undefined;
         const text = String(value);

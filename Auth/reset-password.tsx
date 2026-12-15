@@ -3,21 +3,21 @@ import { AuthBase } from "./auth-base";
 import { Button } from "../ui/button";
 import { FormWrapper, useFormFull } from "../Forms/form-wrapper";
 import { FormField } from "../Forms/form-fields";
-import { eq, required, validator } from "../Forms/form-validations";
+import { eq, validator, type Validator } from "../Forms/form-validations";
 
 // Module-level: FormWrapper resets whenever `initial` changes identity, so a per-render
 // object emptied the fields on any re-render (a failed submit's error message)
 const EMPTY_FORM = { password: '', confirm: '' };
 
 type ResetPasswordProps = {
-    requirements: validator[];
+    requirements: Validator[];
     onSubmit: (data: { password: string; confirm: string }) => Promise<{ error?: string }>;
     onSuccess?: () => void;
 }
 
 type ResetPasswordFieldsProps = {
     error?: string;
-    requirements?: validator[];
+    requirements?: Validator[];
 }
 
 /**
@@ -68,13 +68,15 @@ function ResetPasswordFields({ error, requirements }: ResetPasswordFieldsProps) 
                 fieldName="password"
                 label="New Password"
                 type="password"
-                validation={(value) => validator({ value, conditions: [required, ...requirements || []] })}
+                required
+                validation={(value) => validator({ value, conditions: requirements ?? [] })}
             />
             <FormField
                 fieldName="confirm"
                 label="Confirm New Password"
                 type="password"
-                validation={(value) => validator({ value, conditions: [required, eq(password)] })}
+                required
+                validation={eq(password)}
             />
             <div className="flex gap-4 w-full justify-center">
                 <Button
