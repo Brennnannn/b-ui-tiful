@@ -8,20 +8,23 @@ type SearchHeaderProps = {
     searchQuery: string;
     setSearchQuery: (value: string) => void;
     title: string;
-    onSearch: () => Promise<void>;
+    /** Runs the search. Left out, the box is a live filter: no button, and the caller filters on `searchQuery`. */
+    onSearch?: () => Promise<void>;
     minLength?: number;
     disabled?: boolean;
+    className?: string;
 }
 
 /**
  * Renders a search input with a search button. Fires `onSearch` on mount (initial load),
  * on Enter keydown, and on button click. The button is disabled during loading
- * or when the query is shorter than `minLength`.
+ * or when the query is shorter than `minLength`. Without `onSearch` it's a live filter: just the
+ * box, and the caller filters its list on `searchQuery` as you type.
  *
  * @param {string} searchQuery - Controlled search input value
  * @param {(value: string) => void} setSearchQuery - Updates the controlled search value
  * @param {string} title - Used in the input placeholder as `"Search {title}..."`
- * @param {() => Promise<void>} onSearch - Async search handler; called after the debounce/guard
+ * @param {() => Promise<void>} [onSearch] - Async search handler; left out, the box is a live filter
  * @param {number} [minLength=0] - Minimum query length before search is allowed
  *
  * @example
@@ -36,20 +39,20 @@ type SearchHeaderProps = {
  * ```
  */
 
-export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false }: SearchHeaderProps) {
-    // Starts true: the mount search is already under way on the first render
-    const [loading, setLoading] = useState(true);
+export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false, className }: SearchHeaderProps) {
+    // Starts true while the mount search is under way on the first render (none for a live filter)
+    const [loading, setLoading] = useState(onSearch != null);
 
     const runSearch = async () => {
         try {
-            if (searchQuery.length >= minLength) await onSearch();
+            if (onSearch && searchQuery.length >= minLength) await onSearch();
         } finally {
             setLoading(false);
         }
     };
 
     const handleSearch = () => {
-        if (loading) return;
+        if (loading || !onSearch) return;
         setLoading(true);
         void runSearch();
     };
@@ -62,12 +65,12 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
     }, []);
 
     return (
-        <div className="flex gap-2">
+        <div className={twMerge("flex gap-2", className)}>
             <div className="flex-1">
                 <div className="relative">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted h-5 w-5" />
                     <input
-                        type="text"
+                        type={onSearch ? "text" : "search"}
                         placeholder={`Search ${title}...`}
                         className={twMerge("w-full pl-10 pr-4 py-2 border rounded-lg bg-background", FIELD_FOCUS)}
                         aria-label={`Search ${title}`}
@@ -79,13 +82,15 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
                     />
                 </div>
             </div>
-            <Button
-                scheme="primary"
-                onClick={handleSearch}
-                disabled={loading || disabled || searchQuery.length < minLength}
-            >
-                Search
-            </Button>
+            {onSearch && (
+                <Button
+                    scheme="primary"
+                    onClick={handleSearch}
+                    disabled={loading || disabled || searchQuery.length < minLength}
+                >
+                    Search
+                </Button>
+            )}
         </div>
     );
 };

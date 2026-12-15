@@ -1,8 +1,8 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
-import { act, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { Anchor, NavProvider, pathItems, SearchPagination, TableResults, TableRow, usePagination, AlertHandler, fireAlert, dismissAlert, Alert, Card, Layout, LayoutMenuProvider, Sequence } from "../index";
+import { Anchor, NavProvider, pathItems, SearchPagination, TableResults, TableRow, usePagination, AlertHandler, fireAlert, dismissAlert, clearAlerts, Alert, SearchHeader, Card, Layout, LayoutMenuProvider, Sequence } from "../index";
 import type { PageChange, PathItem } from "../index";
 import { ExplorerHeader } from "../index";
 
@@ -116,6 +116,42 @@ describe("AlertHandler", () => {
         expect(screen.getByText("Saved")).toBeInTheDocument();
         act(() => dismissAlert("save"));
         expect(screen.queryByText("Saved")).toBeNull();
+    });
+
+    it("shows the footer while hovered, holds time while paused, and clears everything", async () => {
+        vi.useFakeTimers();
+        const { rerender } = render(<AlertHandler paused footer={<button onClick={clearAlerts}>Clear all</button>} />);
+        act(() => {
+            fireAlert(<Alert title="One" />, { duration: 1000 });
+            fireAlert(<Alert title="Two" />, { duration: 1000 });
+        });
+        act(() => { vi.advanceTimersByTime(5000); });
+        expect(screen.getByText("One")).toBeInTheDocument();
+        expect(screen.queryByText("Clear all")).toBeNull();
+        fireEvent.mouseEnter(screen.getByRole("region", { name: "Notifications" }));
+        fireEvent.click(screen.getByText("Clear all"));
+        expect(screen.queryByText("One")).toBeNull();
+        expect(screen.queryByText("Two")).toBeNull();
+        rerender(<AlertHandler footer={<button onClick={clearAlerts}>Clear all</button>} />);
+        act(() => { fireAlert(<Alert title="Three" />, { duration: 1000 }); });
+        // The cleared stack's hover doesn't carry over to the next one
+        expect(screen.queryByText("Clear all")).toBeNull();
+        act(() => { vi.advanceTimersByTime(1100); });
+        expect(screen.queryByText("Three")).toBeNull();
+    });
+});
+
+describe("SearchHeader", () => {
+    it("is a live filter without onSearch: no button, typing goes straight to the caller", async () => {
+        function Filter() {
+            const [query, setQuery] = useState("");
+            return <><SearchHeader title="rules" searchQuery={query} setSearchQuery={setQuery} /><p>query: {query}</p></>;
+        }
+        render(<Filter />);
+        expect(screen.queryByRole("button", { name: "Search" })).toBeNull();
+        await userEvent.type(screen.getByRole("searchbox", { name: "Search rules" }), "ab{Enter}");
+        expect(screen.getByText("query: ab")).toBeInTheDocument();
+        expect(screen.getByRole("searchbox")).not.toBeDisabled();
     });
 });
 

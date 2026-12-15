@@ -73,6 +73,11 @@ export function dismissAlert(id: string) {
     }
 }
 
+/** Removes every alert fired with `fireAlert`, showing or waiting (a "Clear all" button). */
+export function clearAlerts() {
+    if (entries.length > 0) setEntries(NONE);
+}
+
 // ---------------------------------------------------------------------------------------------
 // Dismiss context: lets the content of a stacked alert close itself. `AlertFull` uses it to show
 // its X; outside the stack it's null and nothing extra renders.
@@ -106,27 +111,43 @@ type AlertHandlerProps = {
     position?: AlertPosition;
     /** How many show at once (default 3). The rest wait, their time not started, and show as others leave. */
     max?: number;
+    /**
+     * Under the stack while the pointer is over it or focus is in it (a "Clear all" button, a link to
+     * a history). Not shown when there are no alerts.
+     */
+    footer?: ReactNode;
+    /** Holds every alert's time while true (say, while a history of them is open). */
+    paused?: boolean;
+    /** Classes merged onto the stack, e.g. to lift it above a bottom panel. */
     className?: string;
 };
 
 /**
  * Draws the alerts fired with `fireAlert` as a stack in a corner of the screen. Mount it once,
  * high in the app (beside the router); with none mounted, fired alerts wait. Each alert's time
- * starts when it appears, and pauses while the pointer is over the stack or the window is hidden.
+ * starts when it appears, and pauses while the pointer is over the stack, the window is hidden,
+ * or `paused` is set. `footer` shows under the stack while you're over it.
  *
  * @example
  * ```tsx
  * <App />
  * <AlertHandler />
+ * <AlertHandler footer={<Button onClick={clearAlerts}>Clear all</Button>} />
  * ```
  */
-export function AlertHandler({ position = "bottom-right", max = 3, className }: AlertHandlerProps) {
+export function AlertHandler({ position = "bottom-right", max = 3, footer, paused: pausedProp = false, className }: AlertHandlerProps) {
     const all = useSyncExternalStore(subscribe, () => entries, () => NONE);
     const [hovered, setHovered] = useState(false);
+    const [focused, setFocused] = useState(false);
     const hidden = useDocumentHidden();
-    const paused = hovered || hidden;
+    const paused = hovered || hidden || pausedProp;
 
-    if (all.length === 0) return null;
+    if (all.length === 0) {
+        // The pointer can't leave a stack that's gone, so start the next one unhovered
+        if (hovered) setHovered(false);
+        if (focused) setFocused(false);
+        return null;
+    }
 
     const showing = all.slice(0, max);
     const waiting = all.length - showing.length;
@@ -142,11 +163,16 @@ export function AlertHandler({ position = "bottom-right", max = 3, className }: 
             )}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
+            onFocus={() => setFocused(true)}
+            onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget)) setFocused(false);
+            }}
         >
             {showing.map((entry) => (
                 <StackedAlert key={`${entry.id}:${entry.seq}`} entry={entry} paused={paused} />
             ))}
             {waiting > 0 && <p className="self-end text-xs text-text-muted">+{waiting} more</p>}
+            {footer != null && (hovered || focused) && <div className="flex flex-row flex-wrap items-center justify-end gap-1">{footer}</div>}
         </div>
     );
 }

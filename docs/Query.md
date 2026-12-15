@@ -79,23 +79,26 @@ type SearchHeaderProps = {
     searchQuery: string;
     setSearchQuery: (value: string) => void;
     title: string;
-    onSearch: () => Promise<void>;
+    /** Runs the search. Left out, the box is a live filter: no button, and the caller filters on `searchQuery`. */
+    onSearch?: () => Promise<void>;
     minLength?: number;
     disabled?: boolean;
+    className?: string;
 }
 ```
 
 ```ts
-export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false }: SearchHeaderProps)
+export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, minLength = 0, disabled = false, className }: SearchHeaderProps)
 ```
 Renders a search input with a search button. Fires `onSearch` on mount (initial load),
 on Enter keydown, and on button click. The button is disabled during loading
-or when the query is shorter than `minLength`.
+or when the query is shorter than `minLength`. Without `onSearch` it's a live filter: just the
+box, and the caller filters its list on `searchQuery` as you type.
 
 @param {string} searchQuery - Controlled search input value
 @param {(value: string) => void} setSearchQuery - Updates the controlled search value
 @param {string} title - Used in the input placeholder as `"Search {title}..."`
-@param {() => Promise<void>} onSearch - Async search handler; called after the debounce/guard
+@param {() => Promise<void>} [onSearch] - Async search handler; left out, the box is a live filter
 @param {number} [minLength=0] - Minimum query length before search is allowed
 
 @example

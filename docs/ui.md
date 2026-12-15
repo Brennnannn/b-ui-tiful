@@ -104,6 +104,11 @@ export function dismissAlert(id: string)
 Removes an alert fired with `fireAlert`, whether it's showing or still waiting.
 
 ```ts
+export function clearAlerts()
+```
+Removes every alert fired with `fireAlert`, showing or waiting (a "Clear all" button).
+
+```ts
 export function useAlertDismiss()
 ```
 Inside an alert in `AlertHandler`'s stack: a function that dismisses it. Elsewhere: null.
@@ -119,21 +124,31 @@ type AlertHandlerProps = {
     position?: AlertPosition;
     /** How many show at once (default 3). The rest wait, their time not started, and show as others leave. */
     max?: number;
+    /**
+     * Under the stack while the pointer is over it or focus is in it (a "Clear all" button, a link to
+     * a history). Not shown when there are no alerts.
+     */
+    footer?: ReactNode;
+    /** Holds every alert's time while true (say, while a history of them is open). */
+    paused?: boolean;
+    /** Classes merged onto the stack, e.g. to lift it above a bottom panel. */
     className?: string;
 };
 ```
 
 ```ts
-export function AlertHandler({ position = "bottom-right", max = 3, className }: AlertHandlerProps)
+export function AlertHandler({ position = "bottom-right", max = 3, footer, paused: pausedProp = false, className }: AlertHandlerProps)
 ```
 Draws the alerts fired with `fireAlert` as a stack in a corner of the screen. Mount it once,
 high in the app (beside the router); with none mounted, fired alerts wait. Each alert's time
-starts when it appears, and pauses while the pointer is over the stack or the window is hidden.
+starts when it appears, and pauses while the pointer is over the stack, the window is hidden,
+or `paused` is set. `footer` shows under the stack while you're over it.
 
 @example
 ```tsx
 <App />
 <AlertHandler />
+<AlertHandler footer={<Button onClick={clearAlerts}>Clear all</Button>} />
 ```
 
 ## ui/button.tsx
@@ -526,10 +541,34 @@ type PanelProps = {
     panel?: ReactNode;
     /** The zone's size as a Tailwind class: a width on the left and right (`w-64`), a height on the top and bottom (`h-16`). Left out, it sizes to its content. */
     size?: string;
-    /** A handle on the zone's inner edge resizes it (drag, arrow keys, double-click resets), on `lg` screens and up. */
+    /**
+     * A handle on the zone's inner edge resizes it (drag, arrow keys, double-click resets). A `left`
+     * or `right` zone resizes on `lg` screens and up; a `top` or `bottom` one at every size.
+     */
     resizable?: boolean;
-    /** The smallest size, in px, a resize goes to. Default 180. The largest is half the Panel. */
+    /** The smallest size, in px, a resize goes to. Default 180. */
     minSize?: number;
+    /** The largest size, in px, a resize goes to. Default half the Panel. */
+    maxSize?: number;
+    /**
+     * The zone's size in px, for a caller that keeps it (to remember it, or open at it). With it,
+     * a resize reports through `onResize` and the zone stays at `panelSize` until the caller changes it.
+     */
+    panelSize?: number;
+    /** Called with each new size while resizing (px). */
+    onResize?: (size: number) => void;
+    /**
+     * With it, a drag can go below `minSize`, and letting go there calls this (to close the panel).
+     * Without it, a drag stops at `minSize`.
+     */
+    onCollapse?: () => void;
+    /**
+     * With it, a Panel with no zone keeps a thin handle at its edge: dragging it out calls this with
+     * the size dragged to (to open the panel), and the drag carries on as a resize once the zone shows.
+     */
+    onExpand?: (size: number) => void;
+    /** The edge handle's tooltip and accessible name, with `onExpand`. Default "Drag to open". */
+    expandLabel?: string;
     /** The zone floats over the main area instead of taking space from it. */
     overlay?: boolean;
     /** The zone's element. Default by side: `top` `<header>`, `bottom` `<nav>`, `left` and `right` `<aside>`. */
@@ -552,6 +591,12 @@ export function Panel({
     size,
     resizable = false,
     minSize = 180,
+    maxSize: maxSizeProp,
+    panelSize,
+    onResize,
+    onCollapse,
+    onExpand,
+    expandLabel = "Drag to open",
     overlay = false,
     as,
     panelClassName,
@@ -567,10 +612,14 @@ own for trays (a terminal at the bottom, a chat on the right). It fills its pare
 - **No remounts:** the zone and the main area keep their places in the tree whatever the side
   (the side is a flex direction), so switching sides, the zone's element, or dropping the zone
   never remounts the main area and the page in it.
-- **Resizing** (`resizable`): a handle on the zone's inner edge, VS Code style, on `lg` screens
-  and up. Drag it, or focus it and use the arrow keys (Home and End for the smallest and
-  largest); double-click puts the size back to `size`. Between `minSize` and half the Panel.
-  Not remembered across reloads.
+- **Resizing** (`resizable`): a handle on the zone's inner edge, VS Code style (a `left` or
+  `right` zone on `lg` screens and up, a `top` or `bottom` one at every size). Drag it, or focus
+  it and use the arrow keys (Home and End for the smallest and largest); double-click puts the
+  size back to `size`. Between `minSize` and `maxSize` (default half the Panel). The Panel keeps
+  the size itself unless the caller does (`panelSize` and `onResize`, to remember it).
+- **Open and close by dragging** (a terminal pulled up from the bottom edge): `onExpand` leaves a
+  handle at the edge while there's no zone, and `onCollapse` closes the zone when a drag lets go
+  below `minSize`.
 - **Overlay** (`overlay`): the zone floats over the main area, at its side.
 - The main area is a plain `div` (a flex column, `relative`); the page's `Layout` is the `<main>`.
 
@@ -585,6 +634,13 @@ own for trays (a terminal at the bottom, a chat on the right). It fills its pare
 ```tsx
 <Panel side="bottom" size="h-48" resizable panel={<Terminal />}>
   <Layout mode="page">…</Layout>
+</Panel>
+
+// Opened and closed by dragging, its height kept by the app
+<Panel side="bottom" resizable panel={open ? <Terminal /> : null}
+  panelSize={height} onResize={setHeight} minSize={80}
+  onExpand={(h) => { setHeight(h); setOpen(true); }} onCollapse={() => setOpen(false)}>
+  …
 </Panel>
 ```
 

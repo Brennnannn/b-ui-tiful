@@ -1,3 +1,24 @@
+## [3.1.0] - 2026-12-15
+
+New:
+- `Panel` takes `panelSize` and `onResize` (the caller keeps the size, to remember it or open at
+  it), `maxSize` (default still half the Panel), `onCollapse` (a drag let go below `minSize` calls
+  it, to close the zone) and `onExpand` with `expandLabel` (with no zone, a thin handle at the edge:
+  dragging it out calls `onExpand` with the size, and the same drag carries on as a resize). For a
+  terminal pulled up from the bottom of the window.
+- `AlertHandler` takes `footer` (under the stack while the pointer is over it or focus is in it,
+  e.g. Clear all) and `paused` (holds every alert's time). `clearAlerts()` removes every alert.
+- `SearchHeader` without `onSearch` is a live filter: just the box (`type="search"`), no button
+  and no search on mount; the caller filters on `searchQuery`. It also takes `className`.
+
+Changed:
+- `theme.css` follows `data-theme` on `<html>`, like the note editor: `"dark"` or `"light"` picks
+  one, anything else (or none) follows the OS. Tailwind's `dark:` variant follows the same rule,
+  and `color-scheme` is set to match, so native controls and scrollbars match too.
+- `theme.css` scrollbars are thin, with a clear track (`scrollbar-width: thin`).
+- `Panel` resizes a `top` or `bottom` zone at every screen size (a `left` or `right` one still
+  from `lg`). Drags follow the pointer on the window, so they survive the handle remounting.
+
 ## [3.0.0] - 2026-12-15
 
 The first release as `b-ui-tiful` (was `@bear-behavior/ui` 2.4.0).

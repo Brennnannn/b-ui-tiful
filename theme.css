@@ -7,9 +7,23 @@
  * It points Tailwind at the package's built components (so their classes are generated) and
  * defines the color and spacing tokens they use. To retheme, override the plain variables
  * (--background, --text, --layout-pad, …) or the --color-* tokens in your own CSS after this import.
+ *
+ * Light or dark: `data-theme="dark"` or `data-theme="light"` on <html> picks one (an app's own
+ * theme setting); without either the theme follows the OS. Tailwind's `dark:` variant follows the same rule.
  */
 
 @source "./dist";
+
+@custom-variant dark {
+    &:where([data-theme="dark"], [data-theme="dark"] *) {
+        @slot;
+    }
+    @media (prefers-color-scheme: dark) {
+        &:where(:not([data-theme="light"], [data-theme="light"] *)) {
+            @slot;
+        }
+    }
+}
 
 @theme {
     --color-primary: #0353a4;
@@ -101,10 +115,15 @@
     html, :host {
         color: var(--color-text);
         /*
-         * Scrollbars in the theme's colors: a trim thumb on a background track. scrollbar-color
-         * inherits, so every scroll box gets it; follows light and dark through the variables.
+         * Scrollbars in the theme's colors: a trim thumb on a clear track. scrollbar-color inherits,
+         * so every scroll box gets it; it follows light and dark through the variables.
          */
-        scrollbar-color: var(--color-trim) var(--color-background);
+        scrollbar-color: var(--color-trim) transparent;
+    }
+
+    /* Thin scrollbars everywhere (scrollbar-width doesn't inherit). Zero specificity: an element's own wins. */
+    :where(*) {
+        scrollbar-width: thin;
     }
 
     /*
@@ -134,8 +153,26 @@
     }
 }
 
+/* Dark: chosen with data-theme="dark", or the OS's choice unless data-theme="light" */
+:root[data-theme="dark"] {
+    color-scheme: dark;
+    --background: theme("colors.gray.900");
+    --surface: theme("colors.gray.800");
+    --hover-1: theme("colors.gray.800");
+    --hover-2: theme("colors.gray.700");
+    --hover-3: theme("colors.gray.600");
+    --text: theme("colors.white");
+    --text-muted: theme("colors.gray.400");
+    --trim: theme("colors.gray.700");
+}
+
+:root, :root[data-theme="light"] {
+    color-scheme: light;
+}
+
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:not([data-theme="light"]) {
+        color-scheme: dark;
         --background: theme("colors.gray.900");
         --surface: theme("colors.gray.800");
         --hover-1: theme("colors.gray.800");

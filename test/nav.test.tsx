@@ -173,6 +173,53 @@ describe("Panel", () => {
         );
         expect(screen.queryByRole("separator")).toBeNull();
     });
+
+    it("resizes a bottom zone below lg", () => {
+        render(
+            <ScreenSizeProvider size={SIZE.SM}>
+                <Panel side="bottom" resizable panel={<span>terminal</span>}>main</Panel>
+            </ScreenSizeProvider>,
+        );
+        expect(screen.getByRole("separator", { name: "Resize panel" })).toBeInTheDocument();
+    });
+
+    it("opens from the edge, resizes through the caller, and collapses when let go below minSize", () => {
+        function Tray() {
+            const [open, setOpen] = useState(false);
+            const [height, setHeight] = useState(200);
+            return (
+                <ScreenSizeProvider size={SIZE.SM}>
+                    <Panel side="bottom" resizable minSize={80} maxSize={600} panelSize={height} onResize={setHeight}
+                        onExpand={(h) => { setHeight(h); setOpen(true); }} onCollapse={() => setOpen(false)}
+                        expandLabel="Drag up for a terminal" panel={open ? <span>terminal</span> : null}>
+                        main
+                    </Panel>
+                </ScreenSizeProvider>
+            );
+        }
+        render(<Tray />);
+        const edge = screen.getByRole("separator", { name: "Drag up for a terminal" });
+        // Dragging up from the bottom edge: under the threshold nothing opens, past it the zone shows
+        fireEvent.pointerDown(edge, { clientY: 800 });
+        fireEvent.pointerMove(window, { clientY: 790 });
+        expect(screen.queryByText("terminal")).toBeNull();
+        fireEvent.pointerMove(window, { clientY: 700 });
+        const zone = screen.getByText("terminal").parentElement!;
+        expect(zone.style.height).toBe("100px");
+        // The same drag carries on as a resize after the edge handle is gone
+        fireEvent.pointerMove(window, { clientY: 500 });
+        expect(zone.style.height).toBe("300px");
+        fireEvent.pointerMove(window, { clientY: 100 });
+        expect(zone.style.height).toBe("600px");
+        fireEvent.pointerUp(window);
+        expect(screen.getByText("terminal")).toBeInTheDocument();
+        // Dragged below minSize and let go: closed, and the edge handle is back
+        fireEvent.pointerDown(screen.getByRole("separator", { name: "Resize panel" }), { clientY: 200 });
+        fireEvent.pointerMove(window, { clientY: 760 });
+        fireEvent.pointerUp(window);
+        expect(screen.queryByText("terminal")).toBeNull();
+        expect(screen.getByRole("separator", { name: "Drag up for a terminal" })).toBeInTheDocument();
+    });
 });
 
 const dataItems: NavItemData[] = [
