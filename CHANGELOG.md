@@ -1,4 +1,6 @@
-## [Unreleased]
+## [3.0.0] - 2026-12-15
+
+The first release as `b-ui-tiful` (was `@bear-behavior/ui` 2.4.0).
 
 Breaking:
 - `BearSizeProvider` is now `ScreenSizeProvider` (file `context/screen-context.ts`). No alias.

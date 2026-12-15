@@ -1,6 +1,6 @@
 {
   "name": "b-ui-tiful",
-  "version": "2.4.0",
+  "version": "3.0.0",
   "description": "React 19 + Tailwind 4 components: layouts, forms, query tables, calendars, alerts, nav data and auth pages, with JSDoc-extracted docs for agents.",
   "type": "module",
   "license": "MIT",
