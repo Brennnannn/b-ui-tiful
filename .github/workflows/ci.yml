@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check-types
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm docs:check
+      - run: pnpm build
+
+      # Bear's shared build reads index.ts as a pure barrel: only `export * from './…'` lines
+      - name: Barrel check
+        run: |
+          if grep -vE "^(export \* from '\./[^']+';)?$" index.ts; then
+            echo "index.ts must hold only export * lines"; exit 1
+          fi
+
+      # Install the packed tarball into an empty project and load every entry
+      - name: Pack smoke test
+        run: |
+          pnpm pack --pack-destination "$RUNNER_TEMP/pack"
+          mkdir "$RUNNER_TEMP/smoke" && cd "$RUNNER_TEMP/smoke"
+          npm init -y > /dev/null
+          npm pkg set type=module
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/pack/b-ui-tiful-*.tgz react@19 react-dom@19 react-router-dom@7 @mdxeditor/editor@4
+          node --input-type=module -e "
+            const ui = await import('b-ui-tiful');
+            const rr = await import('b-ui-tiful/react-router');
+            const note = await import('b-ui-tiful/note');
+            for (const [mod, name] of [[ui, 'Layout'], [ui, 'OuterNavFull'], [ui, 'InnerNavFull'], [rr, 'RouterNavProvider'], [note, 'MarkdownEditor']])
+              if (!mod[name]) throw new Error('missing export ' + name);
+            console.log('entries ok:', Object.keys(ui).length, 'exports');
+          "
