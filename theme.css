@@ -72,6 +72,9 @@
     --layout-pad: var(--layout-pad-base);
     --card-pad: var(--card-pad-base);
 
+    /* The height of every one-line form control: inputs, selects, SliderField, Button formInline */
+    --field-h: 2.25rem;
+
     @variant sm {
         --layout-pad: var(--layout-pad-sm);
         --card-pad: var(--card-pad-sm);

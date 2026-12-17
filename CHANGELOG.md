@@ -1,3 +1,34 @@
+## [3.2.0] - 2026-12-17
+
+New:
+- `SliderField`: a choice between a few options as a segmented slider bound to a string field, with
+  a primary highlight that slides to the selected one. Options take any content
+  (`{ value, content, label? }`). Same height, border and focus ring as a `FormField`; a radio
+  group for screen readers, with arrow keys, Home and End. `required` and `validation` work as on
+  other fields.
+- `Button` takes `formInline`: a blank line as tall as a field label above the button, so it lines
+  up with the inputs in a row of fields (put the row in `items-start`).
+- `FormWrapper` takes `validation`, rules by field path (`{ "billing.email": [required, email] }`)
+  that run on every submit whether or not the field is rendered, for fields on a tab or page the
+  user never opens. A rendered field runs them too as you type and shows `*` when they include
+  `required`; a message for a field that isn't rendered is kept and shows when it renders.
+- `FormWrapper` takes `onInvalid`, called with the failing paths when a submit is blocked (wrapper
+  rules first), e.g. to open the tab that holds the first one.
+- `theme.css` sets `--field-h` (2.25rem), the height every one-line form control shares.
+
+Changed:
+- `FormField` inputs and `SelectField` take the field height (`--field-h`, 2.25rem without
+  theme.css) instead of growing from their text and padding. A textarea keeps its rows.
+- `Button` is the field height in every scheme (was `py-2`: 42px bordered, 40px filled, and
+  shorter inside smaller text). An `h-*` in `className` still sets its own height (the carousel's
+  round buttons keep `h-8`); a button that wraps to two lines needs `h-auto py-2`.
+- `SearchHeader`'s box is the field height too, so it matches its Search button.
+
+Fixed:
+- A field that React reuses for another path (switching tabs renders a different `FormField` in the
+  same place) now checks the new path on submit. Before, the wrapper kept checking the old path
+  with the new field's rules, and the new path wasn't checked at all.
+
 ## [3.1.0] - 2026-12-15
 
 New:

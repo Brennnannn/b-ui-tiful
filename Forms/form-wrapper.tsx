@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useEffectEvent, useReducer, useState } from "react";
 import { twMerge } from "tailwind-merge";
 import { inputValue } from "./form-fields";
-import { validator, type Validator } from "./form-validations";
+import { validator, required as requiredValidator, type Validator } from "./form-validations";
 
 /** Values a path stops at: it never descends into these. */
 type Leaf = string | number | boolean | bigint | symbol | null | undefined | Date | File | Blob
@@ -47,7 +47,19 @@ export type FormContextType = {
     setErrors: (params: SetErrorParams) => void;
     /** Drops the field's validator, so a field that's no longer rendered can't block submit. */
     clearErrors: () => void;
+    /** Registers the field's validator for the submit check, keeping any message already shown for it. */
+    register: (validation: Validator) => void;
+    /** Runs the wrapper's own `validation` rules for this field (undefined when it has none or they pass). */
+    formCheck: Validator;
+    /** The wrapper's `validation` rules for this field include `required`. */
+    formRequired: boolean;
 };
+
+/**
+ * Rules kept on the `FormWrapper` itself, by field path: one validator or a list (the first that
+ * fails gives the message). They run on every submit whether or not the field is rendered.
+ */
+export type FormValidation<TForm extends object> = { [P in Path<TForm>]?: Validator | Validator[] };
 
 export type SetErrorParams = {
     errors: Validator[];
@@ -162,6 +174,10 @@ type FormWrapperProps<TForm extends object> = {
     onSubmit?: (form: TForm) => void;
     /** Called with the whole form after each change (typing, `setFormField`, array edits); not on a reset from a new `initial`. */
     onChange?: (form: TForm) => void;
+    /** Rules by field path that run on every submit, rendered or not (a field on a tab that never opened). */
+    validation?: FormValidation<TForm>;
+    /** Called with the failing paths when a submit is blocked: wrapper rules first, in their order, then rendered fields. */
+    onInvalid?: (paths: Path<TForm>[]) => void;
 };
 
 /**
@@ -183,6 +199,13 @@ type FormWrapperProps<TForm extends object> = {
  * @param {string} [className] - Classes merged onto the underlying `<form>` element
  * @param {(form: TForm) => void} [onSubmit] - Callback invoked with the validated form; not called on validation failure
  * @param {(form: TForm) => void} [onChange] - Called with the form after every change, for apps that save as you type
+ * @param {FormValidation<TForm>} [validation] - Rules by field path, checked on every submit even when the field isn't
+ * rendered. A field's own `required`/`validation` only exist while it's rendered (so a hidden or conditional field can't
+ * block submit); put rules here for fields that may never render, like the fields on a tab the user never opens.
+ * A rendered field runs these too as you type, shows their messages, and shows `*` when they include `required`.
+ * A message for a field that isn't rendered is kept and shows when the field renders.
+ * @param {(paths: Path<TForm>[]) => void} [onInvalid] - Called with the failing paths when a submit is blocked, e.g. to
+ * open the tab that holds the first one
  *
  * @example
  * ```tsx
@@ -191,19 +214,32 @@ type FormWrapperProps<TForm extends object> = {
  *   <FormField fieldName="email" label="Email" type="email" required validation={email} />
  *   <Button type="submit">Save</Button>
  * </FormWrapper>
+ *
+ * // A form split over tabs: rules on the wrapper check every tab, and a blocked submit opens the first failing one
+ * <FormWrapper
+ *   initial={initial}
+ *   validation={{ name: required, "billing.email": [required, email] }}
+ *   onInvalid={(paths) => setTab(tabOf(paths[0]))}
+ *   onSubmit={save}
+ * >
+ *   {tab === "general" ? <GeneralFields /> : <BillingFields />}
+ * </FormWrapper>
  * ```
  */
-export function FormWrapper<TForm extends object>({ initial, children, className, onSubmit, onChange }: FormWrapperProps<TForm>) {
+export function FormWrapper<TForm extends object>({ initial, children, className, onSubmit, onChange, validation, onInvalid }: FormWrapperProps<TForm>) {
 
     type FieldError = {  //Error payload, keyed by field in reducer action
         messages?: string[];
-        validation: Validator;
+        /** The rendered field's check; absent while the field isn't rendered (its message may still be kept). */
+        validation?: Validator;
     }
 
     type ErrorState = Record<string, FieldError | null>;
     type ErrorAction = {
         type?: string;
         value?: FieldError | null;
+        /** Sets the field's validator and keeps its message (a field rendering). */
+        register?: Validator;
         reset?: boolean;
     };
 
@@ -231,6 +267,9 @@ export function FormWrapper<TForm extends object>({ initial, children, className
                 // Messages go; each field's validator stays (fields register it once, on mount)
                 return Object.fromEntries(Object.entries(state).map(([field, error]) => [field, error && { ...error, messages: undefined }])) as ErrorState;
             }
+            if (action.type && action.register) {
+                return { ...state, [action.type]: { messages: state[action.type]?.messages, validation: action.register } };
+            }
             if (action.type) {
                 return { ...state, [action.type]: action.value ?? null };
             }
@@ -252,6 +291,15 @@ export function FormWrapper<TForm extends object>({ initial, children, className
         if (form !== initialized) notifyChange(form);
     }, [form, initialized]);
 
+    const rulesFor = (fieldName: string): Validator[] => {
+        const rules = (validation as Record<string, Validator | Validator[] | undefined> | undefined)?.[fieldName];
+        return rules === undefined ? [] : Array.isArray(rules) ? rules : [rules];
+    }
+    const formCheck = (fieldName: string, value: inputValue) => {
+        const rules = rulesFor(fieldName);
+        return rules.length ? validator({ value, conditions: rules }) : undefined;
+    }
+
     const scopedContext = (fieldName: string): FormContextType => {
         return {
             field: getByPath(form, fieldName) as inputValue, //Get the value of the specified field
@@ -264,28 +312,40 @@ export function FormWrapper<TForm extends object>({ initial, children, className
                 };
                 dispatchErrors({ type: fieldName, value: newError });
             },
-            clearErrors: () => dispatchErrors({ type: fieldName, value: null })
+            // A field with wrapper rules keeps its message when it stops rendering, to show again when it's back
+            clearErrors: () => dispatchErrors({
+                type: fieldName,
+                value: rulesFor(fieldName).length && errors[fieldName]?.messages ? { messages: errors[fieldName]?.messages } : null
+            }),
+            register: (fieldValidation: Validator) => dispatchErrors({ type: fieldName, register: fieldValidation }),
+            formCheck: (value) => formCheck(fieldName, value),
+            formRequired: rulesFor(fieldName).includes(requiredValidator)
         };
     }
 
-    const validate = (): boolean => {
-        let hasErrors = false;
-        for (const field in errors) {
+    /** Checks every rendered field and every wrapper rule; returns the failing paths. */
+    const findInvalid = (): string[] => {
+        const invalid: string[] = [];
+        // Wrapper rules first (in their order), then rendered fields; a rendered field's check already includes its wrapper rules
+        const paths = [...new Set([...Object.keys(validation ?? {}), ...Object.keys(errors)])];
+        for (const field of paths) {
             const error = errors[field];
-            if (error) {
-                const validationError = error.validation(getByPath(form, field) as inputValue);
-                if (validationError) {
-                    hasErrors = true;
-                    dispatchErrors({ type: field, value: { ...error, messages: validationError } });
-                }
-            }
+            const value = getByPath(form, field) as inputValue;
+            if (!error?.validation && !rulesFor(field).length) continue;
+            const messages = error?.validation ? error.validation(value) : formCheck(field, value);
+            if (messages) invalid.push(field);
+            if (messages || error?.messages) dispatchErrors({ type: field, value: { ...error, messages } });
         }
-        return !hasErrors;
+        return invalid;
     }
+
+    const validate = (): boolean => findInvalid().length === 0;
 
     const attemptSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        if (validate()) onSubmit?.(form);
+        const invalid = findInvalid();
+        if (invalid.length === 0) onSubmit?.(form);
+        else onInvalid?.(invalid as Path<TForm>[]);
     }
 
     // Stored untyped: `useFormFull<TForm>()` restores the type on the way out

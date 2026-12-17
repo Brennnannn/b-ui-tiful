@@ -23,7 +23,9 @@ Props every field takes on top of its element's own.
 
 ```ts
 type FieldLabelProps = {
-    htmlFor: string;
+    /** The input the label names. Without it the label is a plain span with `labelId`, for a control that uses `aria-labelledby`. */
+    htmlFor?: string;
+    labelId?: string;
     infoId: string;
     label?: string;
     info?: string;
@@ -150,6 +152,60 @@ validation and error-display behavior (validates after first touch, then on ever
   label="Interval"
   options={[{ label: 'Month', value: 'month' }, { label: 'Year', value: 'year' }]}
   required
+/>
+```
+
+```ts
+export type SliderOption = {
+    value: string;
+    /** What the option shows: text, an icon, any component. Keep it to one line; the slider is a field's height. */
+    content: ReactNode;
+    /** The option's name for screen readers when `content` isn't plain text (an icon alone, say). */
+    label?: string;
+};
+```
+One choice of a `SliderField`.
+
+```ts
+type SliderFieldProps<TForm extends object = Record<string, unknown>> = FieldCommonProps & {
+    fieldName: Path<TForm>;
+    options: SliderOption[];
+    disabled?: boolean;
+    /** Classes merged onto the slider's track. */
+    className?: string;
+};
+```
+
+```ts
+export function SliderField<TForm extends object = Record<string, unknown>>({ fieldName, label, info, required, validation, options, disabled, className }: SliderFieldProps<TForm>)
+```
+A choice between a few options as a segmented slider, bound to a string on `FormWrapper` state:
+the selected option sits on a primary highlight that slides between them. Options take any
+content (text, an icon and text, a component). It has the same height, border and focus ring as
+a `FormField`, so it lines up with inputs in a row. Validation and `required` work as on other
+fields; with no value set, no option is highlighted.
+
+A radio group for screen readers and keyboards: Tab reaches the selected option, arrow keys
+(and Home/End) move the choice.
+
+@param {Path<TForm>} fieldName - Dot-path key on the form state; holds the selected option's `value`
+@param {SliderOption[]} options - The choices, left to right: `{ value, content, label? }`
+@param {string} [label] - Display label; auto-derived from camelCase fieldName if omitted
+@param {string} [info] - Tooltip text shown as an info icon next to the label
+@param {boolean} [required] - Must have a value; shows `*`
+@param {(value: inputValue) => string[] | undefined} [validation] - Validation function; return error strings or undefined
+@param {boolean} [disabled] - No option can be picked (a disabled `<fieldset>` around it does the same)
+@param {string} [className] - Classes merged onto the track
+
+@example
+```tsx
+<SliderField<RuleForm>
+  fieldName="kind"
+  label="Kind"
+  options={[
+    { value: "agent", content: <><Bot className="h-4 w-4" /> Agent</> },
+    { value: "mechanical", content: <><Terminal className="h-4 w-4" /> Mechanical</> },
+  ]}
 />
 ```
 
@@ -304,9 +360,21 @@ export type FormContextType = {
     setErrors: (params: SetErrorParams) => void;
     /** Drops the field's validator, so a field that's no longer rendered can't block submit. */
     clearErrors: () => void;
+    /** Registers the field's validator for the submit check, keeping any message already shown for it. */
+    register: (validation: Validator) => void;
+    /** Runs the wrapper's own `validation` rules for this field (undefined when it has none or they pass). */
+    formCheck: Validator;
+    /** The wrapper's `validation` rules for this field include `required`. */
+    formRequired: boolean;
 };
 ```
 Per-field binding handed to `FormField`/`SelectField` by `FormContext`.
+
+```ts
+export type FormValidation<TForm extends object> = { [P in Path<TForm>]?: Validator | Validator[] };
+```
+Rules kept on the `FormWrapper` itself, by field path: one validator or a list (the first that
+fails gives the message). They run on every submit whether or not the field is rendered.
 
 ```ts
 export type SetErrorParams = {
@@ -378,11 +446,15 @@ type FormWrapperProps<TForm extends object> = {
     onSubmit?: (form: TForm) => void;
     /** Called with the whole form after each change (typing, `setFormField`, array edits); not on a reset from a new `initial`. */
     onChange?: (form: TForm) => void;
+    /** Rules by field path that run on every submit, rendered or not (a field on a tab that never opened). */
+    validation?: FormValidation<TForm>;
+    /** Called with the failing paths when a submit is blocked: wrapper rules first, in their order, then rendered fields. */
+    onInvalid?: (paths: Path<TForm>[]) => void;
 };
 ```
 
 ```ts
-export function FormWrapper<TForm extends object>({ initial, children, className, onSubmit, onChange }: FormWrapperProps<TForm>)
+export function FormWrapper<TForm extends object>({ initial, children, className, onSubmit, onChange, validation, onInvalid }: FormWrapperProps<TForm>)
 ```
 Manages form state for a typed form object and exposes two contexts:
 - `FormContext` (per-field binding used by `FormField`)
@@ -402,6 +474,13 @@ as if it weren't there and a parent's height chain passes straight through. Pass
 @param {string} [className] - Classes merged onto the underlying `<form>` element
 @param {(form: TForm) => void} [onSubmit] - Callback invoked with the validated form; not called on validation failure
 @param {(form: TForm) => void} [onChange] - Called with the form after every change, for apps that save as you type
+@param {FormValidation<TForm>} [validation] - Rules by field path, checked on every submit even when the field isn't
+rendered. A field's own `required`/`validation` only exist while it's rendered (so a hidden or conditional field can't
+block submit); put rules here for fields that may never render, like the fields on a tab the user never opens.
+A rendered field runs these too as you type, shows their messages, and shows `*` when they include `required`.
+A message for a field that isn't rendered is kept and shows when the field renders.
+@param {(paths: Path<TForm>[]) => void} [onInvalid] - Called with the failing paths when a submit is blocked, e.g. to
+open the tab that holds the first one
 
 @example
 ```tsx
@@ -409,6 +488,16 @@ as if it weren't there and a parent's height chain passes straight through. Pass
   <FormField fieldName="name" label="Name" required />
   <FormField fieldName="email" label="Email" type="email" required validation={email} />
   <Button type="submit">Save</Button>
+</FormWrapper>
+
+// A form split over tabs: rules on the wrapper check every tab, and a blocked submit opens the first failing one
+<FormWrapper
+  initial={initial}
+  validation={{ name: required, "billing.email": [required, email] }}
+  onInvalid={(paths) => setTab(tabOf(paths[0]))}
+  onSubmit={save}
+>
+  {tab === "general" ? <GeneralFields /> : <BillingFields />}
 </FormWrapper>
 ```
 

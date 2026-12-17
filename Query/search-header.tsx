@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "../ui/button";
-import { FIELD_FOCUS } from "../ui/field-style";
+import { FIELD_FOCUS, FIELD_HEIGHT } from "../ui/field-style";
 import { twMerge } from "tailwind-merge";
 
 type SearchHeaderProps = {
@@ -72,7 +72,7 @@ export function SearchHeader({ searchQuery, setSearchQuery, title, onSearch, min
                     <input
                         type={onSearch ? "text" : "search"}
                         placeholder={`Search ${title}...`}
-                        className={twMerge("w-full pl-10 pr-4 py-2 border rounded-lg bg-background", FIELD_FOCUS)}
+                        className={twMerge("w-full pl-10 pr-4 border rounded-lg bg-background", FIELD_HEIGHT, FIELD_FOCUS)}
                         aria-label={`Search ${title}`}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
